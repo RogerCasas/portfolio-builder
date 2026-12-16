@@ -1,0 +1,61 @@
+# CI for portfolio-builder (P5-M1).
+# PLAN: on every push and pull request →
+#   job "test":   set up Python, install the package with dev tools, run ruff (lint + format check) and pytest.
+#   job "docker": build the image and smoke-test it by calling /health inside the running container.
+#   (data refresh + model eval arrive in later milestones.)
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # GOAL: get the code. HOW: official checkout action.
+      - uses: actions/checkout@v4
+
+      # GOAL: same Python as the Docker image. HOW: setup-python with pip cache.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      # GOAL: install app + dev tools exactly as a developer would.
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      # GOAL: fail fast on style and obvious bugs. RESULT: red CI if ruff finds anything.
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Tests
+        run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      # GOAL: prove the Dockerfile builds. HOW: plain docker build, tagged for this run.
+      - name: Build image
+        run: docker build -t portfolio-builder:ci .
+
+      # GOAL: prove the container actually serves. HOW: run it, wait for /health, then stop.
+      # RESULT: catches broken CMD, missing dependencies or a wrong port.
+      - name: Smoke test
+        run: |
+          docker run -d --name app -p 8000:8000 portfolio-builder:ci
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:8000/health; then echo; exit_code=0; break; fi
+            exit_code=1; sleep 1
+          done
+          docker logs app
+          docker rm -f app
+          exit $exit_code
