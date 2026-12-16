@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "portfolio-builder"
+version = "0.1.0"
+description = "Educational demo: scenario questionnaire → hidden suitability profile → explainable model portfolio from CNMV open fund data."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168",
+    "uvicorn[standard]>=0.56",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx2>=2.18",   # needed by FastAPI's TestClient
+    "pytest>=9.2",
+    "ruff>=0.17",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+portfolio_builder = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F: pycodestyle + pyflakes basics · I: import order · B: common bugs · UP: modern syntax
+select = ["E", "F", "I", "B", "UP"]

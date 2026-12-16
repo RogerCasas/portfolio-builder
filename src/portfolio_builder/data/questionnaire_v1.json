@@ -1,0 +1,440 @@
+{
+ "version": "v1",
+ "source": "QUESTIONNAIRE.md (P5 KB), ESMA35-43-3172",
+ "language": "en",
+ "questions": [
+  {
+   "id": "Q1",
+   "area": "H",
+   "text": "When will you probably need most of this money?",
+   "options": [
+    {
+     "id": "a",
+     "text": "In less than 2 years",
+     "points": 0
+    },
+    {
+     "id": "b",
+     "text": "In 2–5 years",
+     "points": 1
+    },
+    {
+     "id": "c",
+     "text": "In 5–10 years",
+     "points": 2
+    },
+    {
+     "id": "d",
+     "text": "In 10–20 years",
+     "points": 3
+    },
+    {
+     "id": "e",
+     "text": "Not for 20 years or more",
+     "points": 4
+    }
+   ]
+  },
+  {
+   "id": "Q2",
+   "area": "H",
+   "text": "What is this money mainly for?",
+   "options": [
+    {
+     "id": "a",
+     "text": "A cushion for emergencies",
+     "points": 0
+    },
+    {
+     "id": "b",
+     "text": "A planned purchase in a few years (home, car)",
+     "points": 1
+    },
+    {
+     "id": "c",
+     "text": "Children's education",
+     "points": 2
+    },
+    {
+     "id": "d",
+     "text": "Retirement",
+     "points": 3
+    },
+    {
+     "id": "e",
+     "text": "Growing my wealth, no specific plan",
+     "points": 4
+    }
+   ]
+  },
+  {
+   "id": "Q3",
+   "area": "C",
+   "text": "If your main income stopped tomorrow, how long could you pay your usual expenses with savings outside this investment?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Less than 1 month",
+     "points": 0
+    },
+    {
+     "id": "b",
+     "text": "1–3 months",
+     "points": 1
+    },
+    {
+     "id": "c",
+     "text": "3–6 months",
+     "points": 2
+    },
+    {
+     "id": "d",
+     "text": "6–12 months",
+     "points": 3
+    },
+    {
+     "id": "e",
+     "text": "More than a year",
+     "points": 4
+    }
+   ]
+  },
+  {
+   "id": "Q4",
+   "area": "C",
+   "text": "What share of your total savings would you put in this investment?",
+   "options": [
+    {
+     "id": "a",
+     "text": "More than 75 %",
+     "points": 0
+    },
+    {
+     "id": "b",
+     "text": "50–75 %",
+     "points": 1
+    },
+    {
+     "id": "c",
+     "text": "25–50 %",
+     "points": 2
+    },
+    {
+     "id": "d",
+     "text": "10–25 %",
+     "points": 3
+    },
+    {
+     "id": "e",
+     "text": "Less than 10 %",
+     "points": 4
+    }
+   ]
+  },
+  {
+   "id": "Q5",
+   "area": "C",
+   "text": "Which best describes your main income?",
+   "options": [
+    {
+     "id": "a",
+     "text": "No regular income",
+     "points": 0
+    },
+    {
+     "id": "b",
+     "text": "Temporary contract or very variable income",
+     "points": 1
+    },
+    {
+     "id": "c",
+     "text": "Permanent salaried job, or self-employed with steady clients",
+     "points": 2
+    },
+    {
+     "id": "d",
+     "text": "Pension or civil-service salary",
+     "points": 3
+    },
+    {
+     "id": "e",
+     "text": "Several independent, stable sources",
+     "points": 4
+    }
+   ]
+  },
+  {
+   "id": "Q6",
+   "area": "C",
+   "text": "What share of your monthly net income goes to loan or mortgage payments?",
+   "options": [
+    {
+     "id": "a",
+     "text": "More than 40 %",
+     "points": 0
+    },
+    {
+     "id": "b",
+     "text": "25–40 %",
+     "points": 1
+    },
+    {
+     "id": "c",
+     "text": "10–25 %",
+     "points": 2
+    },
+    {
+     "id": "d",
+     "text": "Less than 10 %",
+     "points": 3
+    },
+    {
+     "id": "e",
+     "text": "None",
+     "points": 4
+    }
+   ]
+  },
+  {
+   "id": "Q7",
+   "area": "K",
+   "text": "A fund holds bonds. Interest rates rise sharply. What usually happens to the fund's value?",
+   "options": [
+    {
+     "id": "a",
+     "text": "It rises",
+     "points": 0
+    },
+    {
+     "id": "b",
+     "text": "It falls",
+     "points": 4
+    },
+    {
+     "id": "c",
+     "text": "It doesn't change",
+     "points": 0
+    },
+    {
+     "id": "d",
+     "text": "I don't know",
+     "points": 1
+    }
+   ]
+  },
+  {
+   "id": "Q8",
+   "area": "K",
+   "text": "Which is usually riskier: €1,000 in one company's shares, or €1,000 in a fund that holds 500 companies?",
+   "options": [
+    {
+     "id": "a",
+     "text": "The single company",
+     "points": 4
+    },
+    {
+     "id": "b",
+     "text": "The fund",
+     "points": 0
+    },
+    {
+     "id": "c",
+     "text": "The same risk",
+     "points": 0
+    },
+    {
+     "id": "d",
+     "text": "I don't know",
+     "points": 1
+    }
+   ]
+  },
+  {
+   "id": "Q9",
+   "area": "K",
+   "text": "In the last 5 years, how often have you bought or sold investment funds, shares or ETFs?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Never",
+     "points": 0
+    },
+    {
+     "id": "b",
+     "text": "Once or twice",
+     "points": 1
+    },
+    {
+     "id": "c",
+     "text": "About once a year",
+     "points": 2
+    },
+    {
+     "id": "d",
+     "text": "Several times a year",
+     "points": 3
+    },
+    {
+     "id": "e",
+     "text": "Monthly or more",
+     "points": 4
+    }
+   ]
+  },
+  {
+   "id": "Q10",
+   "area": "T",
+   "text": "You invested €10,000. During a market fall it drops to €8,000 in one month. What do you do?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Sell everything to stop the loss",
+     "points": 0
+    },
+    {
+     "id": "b",
+     "text": "Sell part of it",
+     "points": 1
+    },
+    {
+     "id": "c",
+     "text": "Wait for it to recover",
+     "points": 2
+    },
+    {
+     "id": "d",
+     "text": "Nothing: I check it only once or twice a year",
+     "points": 3
+    },
+    {
+     "id": "e",
+     "text": "Invest more while prices are low",
+     "points": 4
+    }
+   ]
+  },
+  {
+   "id": "Q11",
+   "area": "T",
+   "text": "You invest €10,000 for one year. Which range of possible results (worst case – best case) do you choose?",
+   "options": [
+    {
+     "id": "a",
+     "text": "€9,800 – €10,300",
+     "points": 0
+    },
+    {
+     "id": "b",
+     "text": "€9,400 – €10,800",
+     "points": 1
+    },
+    {
+     "id": "c",
+     "text": "€8,800 – €11,500",
+     "points": 2
+    },
+    {
+     "id": "d",
+     "text": "€8,000 – €12,500",
+     "points": 3
+    },
+    {
+     "id": "e",
+     "text": "€7,000 – €14,000",
+     "points": 4
+    }
+   ]
+  },
+  {
+   "id": "Q12",
+   "area": "T",
+   "text": "Two years after investing, your portfolio is up 25 %. What do you do?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Sell everything and keep the gain",
+     "points": 0
+    },
+    {
+     "id": "b",
+     "text": "Take out part of the gain",
+     "points": 1
+    },
+    {
+     "id": "c",
+     "text": "Leave it as it is",
+     "points": 2
+    },
+    {
+     "id": "d",
+     "text": "Leave it and keep adding regularly",
+     "points": 3
+    },
+    {
+     "id": "e",
+     "text": "Add a large extra amount",
+     "points": 4
+    }
+   ]
+  },
+  {
+   "id": "Q13",
+   "area": "T",
+   "text": "Over 10 years, which result would you prefer?",
+   "options": [
+    {
+     "id": "a",
+     "text": "A sure +10 % in total",
+     "points": 0
+    },
+    {
+     "id": "b",
+     "text": "About +25 %, small chance of ending with a loss",
+     "points": 1
+    },
+    {
+     "id": "c",
+     "text": "About +50 %, about 1 in 10 chance of a loss",
+     "points": 2
+    },
+    {
+     "id": "d",
+     "text": "About +80 %, about 1 in 5 chance of a loss",
+     "points": 3
+    },
+    {
+     "id": "e",
+     "text": "About +120 %, about 1 in 3 chance of a loss",
+     "points": 4
+    }
+   ]
+  },
+  {
+   "id": "Q14",
+   "area": "S",
+   "text": "Should your money take environmental or social criteria into account?",
+   "options": [
+    {
+     "id": "a",
+     "text": "No preference",
+     "points": null
+    },
+    {
+     "id": "b",
+     "text": "Avoid certain sectors (e.g. weapons, tobacco, coal)",
+     "points": null
+    },
+    {
+     "id": "c",
+     "text": "Prefer funds that promote environmental or social features",
+     "points": null
+    },
+    {
+     "id": "d",
+     "text": "Only funds whose objective is sustainable investment",
+     "points": null
+    }
+   ]
+  }
+ ]
+}
