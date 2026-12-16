@@ -53,10 +53,12 @@ def test_mens_skips_impossible_dates():
 def test_trim_category_fees_and_quarters():
     _, rows = cnmv_xml.parse_trim(fx.trim())
     a = rows[0]
-    assert a["category"] == "Renta Fija Euro" and a["ter"] == 0.26 and a["exit_fee_max"] == 1.0
+    assert a["category"] == "Renta Fija Euro" and a["exit_fee_max"] == 1.0
+    assert (a["ter_q0"], a["ter_q3"], a["ter_12m"]) == (0.26, 0.25, 1.03)  # 0.26+0.26+0.26+0.25
+    assert a["mgmt_fee_period"] == 0.50
     assert (a["ret_q0"], a["ret_q3"], a["vol_q1"]) == (0.19, 0.30, 1.16)
     idx = rows[1]
-    assert idx["category"] is None and "índice" in idx["fund_type"] and idx["ter"] is None
+    assert idx["category"] is None and "índice" in idx["fund_type"] and idx["ter_12m"] is None
 
 
 def test_links_and_zip_period():
@@ -110,8 +112,8 @@ def test_build_store_end_to_end(tmp_path):
         ("Renta Fija Euro", "Otros")
     ]
     assert q(
-        "SELECT ter, currency FROM class_facts JOIN share_classes USING (isin) "
+        "SELECT ter_12m, currency FROM class_facts JOIN share_classes USING (isin) "
         "WHERE isin='ES0000000001'"
-    ) == [(0.26, "EUR")]
+    ) == [(1.03, "EUR")]
     assert q("SELECT count(*) FROM class_month") == [(4,)]
     assert q("SELECT count(*) FROM loaded_files") == [(2,)]

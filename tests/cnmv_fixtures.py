@@ -57,7 +57,8 @@ def trim(period="202512"):
      <Rentabilidad_T_2>1.19</Rentabilidad_T_2><Rentabilidad_T_3>0.30</Rentabilidad_T_3></Rentabilidad>
     <Volatilidad_VL><Volatilidad_TrimestreActual>0.96</Volatilidad_TrimestreActual><Volatilidad_T_1>1.16</Volatilidad_T_1>
      <Volatilidad_T_2>1.51</Volatilidad_T_2><Volatilidad_T_3>2.27</Volatilidad_T_3></Volatilidad_VL>
-    <RatioTotalGastos><RatioTotalGastos_TrimestreActual>0.26</RatioTotalGastos_TrimestreActual></RatioTotalGastos>
+    <RatioTotalGastos><RatioTotalGastos_TrimestreActual>0.26</RatioTotalGastos_TrimestreActual><RatioTotalGastos_T_1>0.26</RatioTotalGastos_T_1>
+     <RatioTotalGastos_T_2>0.26</RatioTotalGastos_T_2><RatioTotalGastos_T_3>0.25</RatioTotalGastos_T_3></RatioTotalGastos>
    </Clase>
   </Compartimento>
  </Entidad>

@@ -12,6 +12,8 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.168",
     "uvicorn[standard]>=0.56",
+    "numpy>=2.3",
+    "pandas>=2.3",
 ]
 
 [project.optional-dependencies]
