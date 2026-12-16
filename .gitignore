@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets live in .env (never committed) and GitHub secrets
+.env
+
+# CNMV files are downloaded locally by scripts/, never committed (CNMV legal notice: see README)
+data/raw/
+data/store/
