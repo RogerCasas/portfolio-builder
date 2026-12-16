@@ -4,7 +4,7 @@
 
 > **Educational demo, not investment advice.** Synthetic users only; no real client data.
 
-**Status: in progress (milestone 1 of 6).**
+**Status: in progress (milestone 2 of 6: fund data pipeline).**
 
 ## Business problem
 Before a bank recommends investments, EU rules (MiFID II) require it to assess the client's knowledge and experience, financial situation and capacity for loss, objectives, risk tolerance, and sustainability preferences. Self-assessment questions ("rate your risk tolerance from 1 to 10") are unreliable, and the step from a profile to a concrete portfolio is often a black box.
@@ -27,7 +27,13 @@ uvicorn portfolio_builder.main:app --reload     →  http://127.0.0.1:8000/docs
 ```
 
 ## Data and terms of use
-Fund data comes from the CNMV's public download of individual fund information. The repo ships scripts that download it locally and never commits the CNMV files; see the CNMV legal notice.
+Fund data comes from the CNMV's public [download of individual fund information](https://www.cnmv.es/Portal/Publicaciones/descarga-informacion-individual): monthly XML files covering every Spanish investment fund (registry and daily prices), plus June and December files with each fund's official category, fees, TER, returns and volatility. The repo ships scripts that download and load the data locally, and never commits the CNMV files (see the CNMV legal notice).
+
+```
+python scripts\fetch_cnmv.py        downloads data/raw/cnmv/YYYYMM.zip (2020 → now)
+python scripts\build_store.py       loads them into data/store/funds.sqlite
+```
+One year of data gives about 1,440 live funds, 3,300 share classes and 770,000 weekday prices (about 10 seconds and 35 MB).
 
 ## Licence
 MIT

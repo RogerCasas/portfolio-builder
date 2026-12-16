@@ -29,7 +29,7 @@ portfolio_builder = ["data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "tests"]
 
 [tool.ruff]
 line-length = 100
@@ -38,3 +38,7 @@ target-version = "py312"
 [tool.ruff.lint]
 # E/F: pycodestyle + pyflakes basics · I: import order · B: common bugs · UP: modern syntax
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# XML fixtures mirror the CNMV files line by line; wrapping them would hide the structure
+"tests/cnmv_fixtures.py" = ["E501"]
