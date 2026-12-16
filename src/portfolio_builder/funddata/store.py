@@ -43,8 +43,12 @@ CREATE TABLE IF NOT EXISTS class_month (
 ) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS class_facts (
     isin TEXT, period TEXT,
-    aum REAL, holders REAL, mgmt_fee REAL, mgmt_fee_base TEXT, depositary_fee REAL,
-    entry_fee_max REAL, exit_fee_max REAL, ter REAL,
+    aum REAL, holders REAL,
+    -- fees accrued in the semester (June/December files)
+    mgmt_fee_period REAL, mgmt_fee_base TEXT, depositary_fee_period REAL,
+    entry_fee_max REAL, exit_fee_max REAL,
+    ter_12m REAL,                      -- total expense ratio, sum of the last 4 quarters (%/year)
+    ter_q0 REAL, ter_q1 REAL, ter_q2 REAL, ter_q3 REAL,  -- per quarter, not annualised
     ret_q0 REAL, ret_q1 REAL, ret_q2 REAL, ret_q3 REAL,
     vol_q0 REAL, vol_q1 REAL, vol_q2 REAL, vol_q3 REAL,
     PRIMARY KEY (isin, period)
@@ -53,11 +57,27 @@ CREATE TABLE IF NOT EXISTS loaded_files (name TEXT PRIMARY KEY, period TEXT, loa
 """
 
 
+SCHEMA_VERSION = 2  # 2: TER per quarter + ter_12m, fees named *_period (2026-12-16)
+
+
+# GOAL:   open the store, creating it if needed, and refuse an outdated one.
+# HOW:    PRAGMA user_version holds the schema version; a store built by older code must be
+#         rebuilt (build_store.py --rebuild) rather than silently mixing column meanings.
+# RESULT: a connection with all tables present.
 def connect(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(path)
+    version = con.execute("PRAGMA user_version").fetchone()[0]
+    has_tables = con.execute("SELECT count(*) FROM sqlite_master").fetchone()[0] > 0
+    if has_tables and version != SCHEMA_VERSION:
+        con.close()
+        raise RuntimeError(
+            f"{path} was built with schema v{version}, code expects v{SCHEMA_VERSION}: "
+            "run  python scripts/build_store.py --rebuild"
+        )
     con.execute("PRAGMA journal_mode=WAL")
     con.executescript(SCHEMA)
+    con.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
     return con
 
 
@@ -121,20 +141,16 @@ def load_mens(con: sqlite3.Connection, period: str, rows) -> int:
 # HOW:    category only overwritten by a newer (or equal) period, so loading order can't regress it.
 # RESULT: subfunds.category filled; class_facts row per class and period.
 def load_trim(con: sqlite3.Connection, period: str, rows: list[dict[str, Any]]) -> None:
-    cols = (
-        [
-            "aum",
-            "holders",
-            "mgmt_fee",
-            "mgmt_fee_base",
-            "depositary_fee",
-            "entry_fee_max",
-            "exit_fee_max",
-            "ter",
-        ]
-        + [f"ret_q{i}" for i in range(4)]
-        + [f"vol_q{i}" for i in range(4)]
-    )
+    cols = [
+        "aum",
+        "holders",
+        "mgmt_fee_period",
+        "mgmt_fee_base",
+        "depositary_fee_period",
+        "entry_fee_max",
+        "exit_fee_max",
+        "ter_12m",
+    ] + [f"{k}_q{i}" for k in ("ter", "ret", "vol") for i in range(4)]
     for r in rows:
         sid = f"{r['fund_id']}-{r['compartment']}"
         con.execute(

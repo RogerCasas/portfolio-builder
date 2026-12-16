@@ -4,7 +4,7 @@
 
 > **Educational demo, not investment advice.** Synthetic users only; no real client data.
 
-**Status: in progress (milestone 2 of 6: fund data pipeline).**
+**Status: in progress (milestone 2 of 6: fund data and metrics).**
 
 ## Business problem
 Before a bank recommends investments, EU rules (MiFID II) require it to assess the client's knowledge and experience, financial situation and capacity for loss, objectives, risk tolerance, and sustainability preferences. Self-assessment questions ("rate your risk tolerance from 1 to 10") are unreliable, and the step from a profile to a concrete portfolio is often a black box.
@@ -32,8 +32,20 @@ Fund data comes from the CNMV's public [download of individual fund information]
 ```
 python scripts\fetch_cnmv.py        downloads data/raw/cnmv/YYYYMM.zip (2020 → now)
 python scripts\build_store.py       loads them into data/store/funds.sqlite
+python scripts\build_metrics.py     risk/return metrics, asset classes, investable universe
 ```
-One year of data gives about 1,440 live funds, 3,300 share classes and 770,000 weekday prices (about 10 seconds and 35 MB).
+Since 2020 that comes to about 1,430 live funds, 4,500 share classes and 4.7 million weekday prices (about 1 minute and 215 MB).
+
+## Fund metrics and the investable universe
+For every share class with at least 2 years of prices in the last 5 years, the app computes the annualised return and volatility, the maximum drawdown, and **its own PRIIPs market-risk class (1–7)**. That class uses the Cornish-Fisher VaR → VaR-equivalent volatility method from Delegated Regulation (EU) 2017/653, Annex II. Each fund gets an asset class from its CNMV category. Where the category is missing, or contradicts how the fund actually behaves, the asset class comes from the fund's name or volatility instead.
+
+The investable universe keeps funds that are alive, have recent prices and at least 3 years of history, are in euros and have at least €10 M in their sub-fund. It drops guaranteed and target-maturity funds and keeps one share class per sub-fund (the one with the most investors). That leaves **about 1,030 funds**.
+
+**Checked against real KIDs** (15 Spanish funds from [fund-doc-assistant](https://github.com/RogerCasas/fund-doc-assistant)):
+| Check | Result |
+|---|---|
+| Our risk class = the KID's SRI | 12 / 15 exact, 15 / 15 within one class (all 3 misses are one class *lower*; the KID's SRI also adds credit risk and the manager's judgement) |
+| CNMV total expense ratio (last 4 quarters) vs the KID's ongoing costs | median gap 0.01 percentage points, 14 / 15 within 0.1 |
 
 ## Licence
 MIT

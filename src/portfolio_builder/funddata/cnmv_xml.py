@@ -130,6 +130,9 @@ def parse_mens(xml: bytes) -> tuple[str, Iterator[dict[str, Any]]]:
 # GOAL:   the facts we rank and filter funds by: official category, fees, TER, returns, volatility.
 # HOW:    VocacionInversora and ClaseFondo are per sub-fund; the rest per class. "TrimestreActual"
 #         is the quarter ending at FechaDatos, T_1..T_3 the three before it. Percentages as given.
+#         Units (FONDTRIM Documento Explicativo): fees are what was ACCRUED in the period, and the
+#         period is a semester in the June/December files → *_period fields. TER is given per
+#         quarter (not annualised) → ter_12m = sum of the last four quarters (None if one missing).
 # RESULT: per class dict ready for the class_facts table (plus sub-fund category fields).
 def parse_trim(xml: bytes) -> tuple[str, list[dict[str, Any]]]:
     root = ET.fromstring(xml)
@@ -148,15 +151,19 @@ def parse_trim(xml: bytes) -> tuple[str, list[dict[str, Any]]]:
                     "currency": _text(k, "CodigoDivisa"),
                     "aum": _num(k, "Patrimonio"),
                     "holders": _num(k, "NumeroParticipes"),
-                    "mgmt_fee": _num(k, "ComisionGestion"),
+                    "mgmt_fee_period": _num(k, "ComisionGestion"),
                     "mgmt_fee_base": _text(k, "BaseCalculo_ComisionGestion"),
-                    "depositary_fee": _num(k, "ComisionDepositario"),
+                    "depositary_fee_period": _num(k, "ComisionDepositario"),
                     "entry_fee_max": _num(k, "ComisionSuscripcionMaxima"),
                     "exit_fee_max": _num(k, "ComisionReembolsoMaxima"),
-                    "ter": _num(k, "RatioTotalGastos/RatioTotalGastos_TrimestreActual"),
                 }
                 for i, tag in enumerate(("TrimestreActual", "T_1", "T_2", "T_3")):
                     row[f"ret_q{i}"] = _num(k, f"Rentabilidad/Rentabilidad_{tag}")
                     row[f"vol_q{i}"] = _num(k, f"Volatilidad_VL/Volatilidad_{tag}")
+                    row[f"ter_q{i}"] = _num(k, f"RatioTotalGastos/RatioTotalGastos_{tag}")
+                quarters = [row[f"ter_q{i}"] for i in range(4)]
+                row["ter_12m"] = (
+                    round(sum(quarters), 4) if all(q is not None for q in quarters) else None
+                )
                 out.append(row)
     return period_of(root), out
