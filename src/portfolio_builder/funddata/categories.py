@@ -12,8 +12,11 @@ PLAN
        (e.g. an umbrella's equity and short-term bond sub-funds both say "Renta Variable
        Internacional"). When all sub-funds of a multi-sub-fund umbrella share a label, the caller
        passes trust_label=False and we use the name, then volatility.
-     - Label vs behaviour: if the label's class is 2+ steps away from what the volatility says
-       (a "bond" fund moving 19 % a year), we trust the prices.
+     - Label vs behaviour: if the label's class is 3+ steps away from what the volatility says
+       (a "bond" fund moving 19 % a year), we trust the prices. It was 2+ steps until M5
+       (2026-12-22): that relabelled 36 funds that were fine, e.g. dollar bond funds (7–8 % a
+       year from the currency), a 7–10-year government bond fund, and cautious mixed funds
+       turned into "bond" although they hold equity. Spotted by the P2 fund-catalogue project.
   4. Every result says where it came from (cnmv / name / volatility), so the README can report how
      many funds were classified by each route and a wrong rule is easy to trace.
 """
@@ -128,7 +131,7 @@ def asset_class(
     if mapped is not None:
         if vol_pct is not None and mapped in LADDER:
             by_vol = class_from_volatility(vol_pct)
-            if abs(LADDER.index(mapped) - LADDER.index(by_vol)) >= 2:
+            if abs(LADDER.index(mapped) - LADDER.index(by_vol)) >= 3:
                 return by_vol, "volatility (label inconsistent)"
         return mapped, "cnmv"
     name = _plain(fund_name or "")

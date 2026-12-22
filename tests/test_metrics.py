@@ -67,11 +67,16 @@ def test_asset_class_rules():
     assert cat.asset_class("Renta Fija Euro", "X RENTA FIJA, FI", 2.0) == (cat.BOND, "cnmv")
     assert cat.asset_class("De Garantáa Parcial", "X", 3.0) == (cat.GUARANTEED, "cnmv")
     assert cat.asset_class("Global", "X", 12.0) == (cat.EQUITY, "cnmv+volatility")
-    # label 2+ steps away from behaviour → trust prices
+    # label 3+ steps away from behaviour → trust prices
     assert cat.asset_class("Renta Fija Euro", "X", 19.0) == (
         cat.EQUITY,
         "volatility (label inconsistent)",
     )
+    # 2 steps is normal behaviour, not a wrong label: dollar or long-duration bond funds move
+    # 7–8 % a year, cautious mixed equity funds 3 % (they still hold equity)
+    assert cat.asset_class("Renta Fija Internacional", "X DOLAR, FI", 7.5) == (cat.BOND, "cnmv")
+    assert cat.asset_class("Renta Fija Euro", "X DEUDA PUBLICA 7-10, FI", 7.0)[0] == cat.BOND
+    assert cat.asset_class("Renta Variable Mixta Internacional", "X", 3.0)[0] == cat.MIXED_EQUITY
     # missing label → name rules
     assert cat.asset_class(None, "CAIXABANK MONETARIO RENDIMIENTO, FI", 0.2)[0] == cat.MONEY
     assert cat.asset_class(None, "BANKINTER OBJETIVO ENERO 2027, FI", 1.0)[0] == cat.TARGET
