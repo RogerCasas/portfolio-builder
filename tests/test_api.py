@@ -81,3 +81,9 @@ def test_demo_market_switch(monkeypatch):
     monkeypatch.setenv("PB_DEMO_MARKET", "1")
     body = client.post("/portfolio", json={"answers": middle()}).json()
     assert all(h["name"].startswith("DEMO FUND") for h in body["portfolio"]["holdings"])
+
+
+def test_questionnaire_in_catalan_and_unknown_language():
+    r = client.get("/questionnaire", params={"language": "ca"})
+    assert r.status_code == 200 and r.json()["questions"][0]["text"].startswith("Quan necessitaràs")
+    assert client.get("/questionnaire", params={"language": "fr"}).status_code == 422

@@ -27,28 +27,36 @@ def load_questionnaire() -> dict[str, Any]:
     return json.loads(raw)
 
 
-# GOAL:   what the browser is allowed to see.
-# HOW:    copy each question keeping only ids and texts (drop "area" and "points").
+@cache
+def load_translations() -> dict[str, Any]:
+    raw = files("portfolio_builder").joinpath("data/questionnaire_v1_i18n.json").read_text("utf-8")
+    return json.loads(raw)
+
+
+# GOAL:   what the browser is allowed to see, in the user's language.
+# HOW:    copy each question keeping only ids and texts (drop "area" and "points"); for "es" or
+#         "ca" take the texts from questionnaire_v1_i18n.json (English where a text is missing).
+#         Ids never change, so answers and scoring are the same in every language.
 # RESULT: the same questions with no hint of how answers are scored.
-def public_view() -> dict[str, Any]:
+def public_view(language: str = "en") -> dict[str, Any]:
     q = load_questionnaire()
+    tr = load_translations().get(language, {}) if language != "en" else {}
+
+    def item(it: dict[str, Any]) -> dict[str, Any]:
+        t = tr.get(it["id"], {})
+        opts = t.get("options", {})
+        return {
+            "id": it["id"],
+            "text": t.get("text", it["text"]),
+            "options": [
+                {"id": o["id"], "text": opts.get(o["id"], o["text"])} for o in it["options"]
+            ],
+        }
+
     return {
         "version": q["version"],
-        "questions": [
-            {
-                "id": item["id"],
-                "text": item["text"],
-                "options": [{"id": o["id"], "text": o["text"]} for o in item["options"]],
-            }
-            for item in q["questions"]
-        ],
+        "language": language,
+        "questions": [item(it) for it in q["questions"]],
         # follow-up questions (consistency checks) have no points, so they are shown as they are
-        "followups": [
-            {
-                "id": f["id"],
-                "text": f["text"],
-                "options": [{"id": o["id"], "text": o["text"]} for o in f["options"]],
-            }
-            for f in q.get("followups", [])
-        ],
+        "followups": [item(f) for f in q.get("followups", [])],
     }
