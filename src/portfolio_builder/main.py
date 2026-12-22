@@ -9,7 +9,9 @@ PLAN
   5. POST /portfolio: answers → profile → model portfolio from the local fund store (M4).
      The store is built by the scripts (it is not in the repo or the Docker image), so without
      it the endpoint answers 503 with the commands to build it.
-  Later: explanations in words (M5).
+  6. The portfolio comes with an explanation in plain words (M5): built-in sentences by
+     default, or the local Ollama model when PB_EXPLAINER=ollama, always checked against the
+     reason codes (explain.py).
 """
 
 import os
@@ -24,6 +26,8 @@ from pydantic import BaseModel, Field
 
 from portfolio_builder import __version__
 from portfolio_builder import portfolio as pf
+from portfolio_builder.explain import LANGUAGES, explain
+from portfolio_builder.llm import ollama_chat
 from portfolio_builder.questionnaire import public_view
 from portfolio_builder.scoring import score
 
@@ -56,6 +60,10 @@ def questionnaire() -> dict[str, Any]:
 class ProfileRequest(BaseModel):
     answers: dict[str, str] = Field(description="question id → option id, e.g. {'Q1': 'c'}")
     follow_ups: dict[str, str] = Field(default_factory=dict, description="e.g. {'X4': 'a'}")
+
+
+class PortfolioRequest(ProfileRequest):
+    language: str = Field(default="en", description="explanation language: en, es or ca")
 
 
 # GOAL:   score a completed questionnaire.
@@ -102,17 +110,21 @@ def get_market() -> tuple[pd.DataFrame, pd.DataFrame]:
 # GOAL:   the whole journey in one call: answers → profile → model portfolio.
 # HOW:    score(); while follow-up questions are pending the portfolio is withheld (the level
 #         could still change), otherwise portfolio.build() for the level and ESG preference.
-# RESULT: {"profile": ..., "portfolio": ... or None}.
+# RESULT: {"profile": ..., "portfolio": ... or None, "explanation": ... or None}.
 @app.post("/portfolio")
 def portfolio(
-    req: ProfileRequest, market: tuple[pd.DataFrame, pd.DataFrame] = Depends(get_market)
+    req: PortfolioRequest, market: tuple[pd.DataFrame, pd.DataFrame] = Depends(get_market)
 ) -> dict[str, Any]:
+    if req.language not in LANGUAGES:
+        raise HTTPException(status_code=422, detail=f"language must be one of {LANGUAGES}")
     try:
         prof = score(req.answers, req.follow_ups)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
     if prof.pending_follow_ups:
-        return {"profile": prof.to_dict(), "portfolio": None}
+        return {"profile": prof.to_dict(), "portfolio": None, "explanation": None}
     universe, rets = market
     built = pf.build(prof.level, universe, rets, esg_preference=prof.esg_preference)
-    return {"profile": prof.to_dict(), "portfolio": built.to_dict()}
+    chat = ollama_chat() if os.environ.get("PB_EXPLAINER") == "ollama" else None
+    words = explain(prof, built, req.language, chat=chat)
+    return {"profile": prof.to_dict(), "portfolio": built.to_dict(), "explanation": words}
