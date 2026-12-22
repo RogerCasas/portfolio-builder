@@ -4,18 +4,25 @@
 
 > **Educational demo, not investment advice.** Synthetic users only; no real client data.
 
-**Status: in progress (milestone 5 of 6: explanations).**
+**Status: complete (6 of 6 milestones).** Built in December 2026 as a learning project.
 
 ## Business problem
 Before a bank recommends investments, EU rules (MiFID II) require it to assess the client's knowledge and experience, financial situation and capacity for loss, objectives, risk tolerance, and sustainability preferences. Self-assessment questions ("rate your risk tolerance from 1 to 10") are unreliable, and the step from a profile to a concrete portfolio is often a black box.
 
-## What I'm building
+## What I built
 1. **A scenario questionnaire:** 14 everyday questions, each with 4–5 options. Answers map to hidden sub-scores, and consistency checks ask follow-up questions when answers contradict each other.
 2. **A suitability profile:** the risk level is the lowest of tolerance, capacity, horizon and knowledge limits, and the app says which limit decided it.
 3. **A model portfolio from Spanish funds:** the fund pool comes from the CNMV's open data files (daily prices, costs, holdings). The app sets asset-class ranges per level and weights funds with a risk-budget method.
 4. **An explanation for every choice:** the code makes all decisions, and a local LLM only puts the reasons into words. Every number in the text is checked against the computed reasons.
 
 I built it to understand how a bank turns a suitability questionnaire into a portfolio, and how to make each step testable and explainable.
+
+## Result
+- **Questionnaire → risk level:** 20 / 20 on the dev investors; on investors the rules had never seen, 9 / 10 and then 10 / 12 exact, and every miss within one level. All but one miss were on the prudent side.
+- **Fund data:** about 990 Spanish funds from the CNMV's open files. Our own PRIIPs risk class matches the official KID on 12 of 15 funds and is within one class on all 15.
+- **Portfolios:** five model portfolios of 5–9 funds that hit their target volatility (1.5 % to 12 %) at a yearly cost of about 0.2 %. In a 2020–2026 replay every level beat the median comparable Spanish fund with lower volatility (with honest caveats below).
+- **Explanations:** EN / ES / CA, checked before they are shown. On 12 investors the prompt had never seen, the local model's text passed the check on the first try 94 % of the time, and after one retry 100 % of the time; the check caught one invented number.
+- **Engineering:** FastAPI + a one-page web app, about 100 tests, CI, Docker, and a monthly explanation eval on GitHub Actions. No paid APIs: the language model runs locally (Ollama).
 
 ## Run locally
 ```
@@ -42,11 +49,12 @@ Since 2020 that comes to about 1,430 live funds, 4,500 share classes and 4.7 mil
 ## Questionnaire scoring
 `POST /profile` turns the 14 answers into four hidden sub-scores: horizon, capacity for loss, knowledge and experience, and risk tolerance. The user never sees the points. Each sub-score sets a limit, and **the risk level (1–5) is the lowest of them**. The app also names the limit that decided it ("level 2 because of your horizon"), which becomes the first reason in the explanation. Five consistency checks follow the ESMA suitability guidelines (para 51): for example, "emergency money" with a long horizon, or a reaction to a fall that contradicts the chosen range of results. Each check asks a follow-up question, and until it's answered the prudent reading applies.
 
-**Evaluation on synthetic investors.** Each investor has a plain-language story, 14 answers and an expected level, written before the scorer was first run. There are 20 dev investors (used to fix rules) and 10 frozen held-out investors, the same discipline as in fund-doc-assistant.
+**Evaluation on synthetic investors.** Each investor has a plain-language story, 14 answers and an expected level, written before the scorer was first run. There are 20 dev investors (used to fix rules) and frozen held-out investors that are run only at milestones and never used to decide a fix, the same discipline as in fund-doc-assistant.
 | Set | Exact level | Within one | Notes |
 |---|---|---|---|
 | Dev (20) | 20 / 20 | 20 / 20 | after 2 rule changes: 10–20-year horizon allows level 5; a disowned answer is dropped, not copied |
 | **Held-out (10), first run** | **9 / 10** | 9 / 10 | the miss was an emergency fund with a 5–10-year horizon scored 3 instead of 1. That rule was widened afterwards, so this held-out set is now spent |
+| **Held-out batch 2 (12), first run** | **10 / 12** | 12 / 12 | written and committed before any run. Both misses are one level more prudent than expected: a beginner who would sell everything in a fall (tolerance), and a buyer who needs the money in a year but says he could wait (the < 2-year horizon cap is kept on purpose). No rule was changed |
 
 Property tests over random questionnaires check that the level is always the minimum of the limits and never above the horizon cap. They also check that a bolder answer never lowers the level, unless it creates a contradiction.
 
@@ -77,7 +85,7 @@ On the store built from CNMV data to August 2026:
 | 4 Dynamic | 55–80 % | 70 % | 25 % | 5 % | 9.0 % (9 %) | 0.21 % |
 | 5 Aggressive | 80–100 % | 95 % | 5 % | 0 % | 12.0 % (12 %) | 0.22 % |
 
-Each portfolio holds 5 to 9 funds. Rule-based picking from the cheapest end gives yearly costs of about 0.2 %, against a median of 1.5 % for Spanish equity funds and 0.8 % for bond funds. The expected volatility comes from the past 3 years and is not a forecast; a backtest comes next. The CNMV files carry no reliable sustainability (SFDR article 8/9) flag per fund, so an ESG preference is recorded and the portfolio says plainly that it could not be applied. That is the adaptation the ESMA guidelines ask firms to explain and record.
+Each portfolio holds 5 to 9 funds. Rule-based picking from the cheapest end gives yearly costs of about 0.2 %, against a median of 1.5 % for Spanish equity funds and 0.8 % for bond funds. The expected volatility comes from the past 3 years and is not a forecast. The CNMV files carry no reliable sustainability (SFDR article 8/9) flag per fund, so an ESG preference is recorded and the portfolio says plainly that it could not be applied. That is the adaptation the ESMA guidelines ask firms to explain and record.
 
 **Backtest.** The same script replays each portfolio from February 2020 to August 2026: it starts at the target weights, lets them drift with daily prices, and resets them every quarter. Funds launched later hand their weight to the other funds in their block until they start. The comparison is the median Spanish fund of the matching CNMV class over the same dates.
 | Level | Return / year | Volatility | Worst fall | 2022 | Risk class | Median comparable fund: return, volatility, worst fall |
@@ -131,15 +139,44 @@ Second run, same setup after those two changes, median 26 s per explanation:
 
 All 60 model texts passed the check (one after its retry); the only problems were 3 missing reasons in that one case. Read this with two caveats:
 - **Part of the gain is code, not the model.** The disclaimer, the most common miss, can no longer be missed because code adds it. The model also writes less, which is why it is faster.
-- **It is measured on the cases that drove the fix.** These are the same 20 dev investors whose mistakes shaped the prompt, so this is a tuned score, not a test score. A run on investors the prompt has never seen is planned before the project closes.
+- **It is measured on the cases that drove the fix.** These are the same 20 dev investors whose mistakes shaped the prompt, so this is a tuned score, not a test score.
+
+**Held-out run** (the test score): 12 new investors written and committed before any run, × 3 languages, median 23 s per explanation.
+| Language | Passed on the first try | Passed after the retry | Rejected twice → built-in sentences |
+|---|---|---|---|
+| English | 100 % | 0 % | 0 % |
+| Spanish | 92 % | 8 % | 0 % |
+| Catalan | 92 % | 8 % | 0 % |
+
+34 of 36 texts passed on the first try and the other 2 after the retry, so every model text could be shown. The retries were for 3 missing reasons and **one invented number, which the check caught**.
 
 **"Passed" means passed this check, not "correct"**; see Limitations.
 
+## Compliance: what this mirrors and what it is not
+This is a study of how the rules shape a product, not a regulated tool.
+
+**What it follows**
+- **MiFID II suitability** (Directive 2014/65/EU art. 25(2); Delegated Regulation (EU) 2017/565 art. 54): it asks about knowledge and experience, financial situation including capacity for loss, objectives including horizon, risk tolerance and, since the 2021/1253 amendment, sustainability preferences.
+- **ESMA guidelines on suitability (2022):** no self-rating questions; scenarios and ranges instead; consistency checks with follow-up questions (para 51); a prudent reading while an answer is pending; and when a sustainability preference can't be met, the firm says so and records it.
+- **PRIIPs** (Delegated Regulation (EU) 2017/653, Annex II): the market-risk class of every fund and of every portfolio uses the regulation's Cornish-Fisher method.
+- **Explainability:** every decision is made by code and carries its reason; the language model only phrases those reasons and is checked before anything is shown.
+
+**What a real firm would still need (and this does not do)**
+- Authorisation, an adviser who reviews and signs off, and a suitability report kept on record.
+- Identity and anti-money-laundering checks, and real amounts for income, assets and debts instead of ranges.
+- Product governance: matching each fund's target market to the client, and a full ex-ante costs and charges disclosure including taxes.
+- Periodic reassessment of the client and rebalancing advice over time.
+- Fund-level sustainability data, so an ESG preference can actually change the portfolio.
+
 ## Limitations
+- **Synthetic investors only.** The levels were checked against 42 invented investors written by the developer, not real clients. They show the rules do what they say, not that the rules are right for real people.
 - **The explanation check is narrow.** It proves that every number in the text exists somewhere in the reason codes, that the required reasons are cited and that the language is right. It does not prove that a number sits next to the right fact: a text that swaps the volatility and the cost would pass. It also doesn't catch claims without numbers, such as "guaranteed" or "safe". A test in `tests/test_explain.py` pins this down, so a stronger checker will show up as a change in that test. Until then, the built-in sentences are the default, and the model is opt-in (`PB_EXPLAINER=ollama`).
 - **The backtest is not a track record** (look-ahead and survivorship; see Model portfolios).
 - **The ESG preference is recorded but not applied**, because the public data has no reliable sustainability label per fund.
-- **The questionnaire's levels were checked against 30 synthetic investors, not real clients.**
+- **Asset classes are partly inferred.** Most come from the CNMV category; where it is missing or plainly contradicts the fund's behaviour, the name or the volatility decide. A rule that relabelled too eagerly was caught by a sister project and tightened (dollar and long-duration bond funds now keep their bond label).
+- **Costs are the CNMV's TER.** For funds that invest in other funds, the TER may not fully include the costs of the underlying funds; this was not checked fund by fund.
+- **Concentration.** The cheapest broad equity funds are mostly global or US index funds, so the equity block leans to the US, as world indices do. There is no explicit country or currency limit.
+- **Data ends with the latest CNMV file** (August 2026 when the numbers above were computed) and is monthly; taxes are not modelled.
 
 ## Licence
 MIT
