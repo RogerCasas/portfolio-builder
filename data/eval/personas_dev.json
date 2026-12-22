@@ -1,0 +1,454 @@
+{
+ "set": "dev",
+ "note": "Synthetic investors. Expected level written from the story by suitability judgement (Claude on Roger's behalf, 2026-12-22), before running the scorer. Used for fixes.",
+ "personas": [
+  {
+   "id": "P01",
+   "story": "Marta, 28, engineer with a permanent job, about 8 months of expenses saved elsewhere, no debts. Invests 20 % of her savings for retirement in 30+ years. Buys an index fund about once a year, knows how bonds react to rates. In a fall she keeps calm and waits.",
+   "expected_level": 4,
+   "answers": {
+    "Q1": "e",
+    "Q2": "d",
+    "Q3": "d",
+    "Q4": "d",
+    "Q5": "c",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "c",
+    "Q10": "c",
+    "Q11": "d",
+    "Q12": "d",
+    "Q13": "c",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "P02",
+   "story": "Joan, 67, retired on a pension. Wants to top up his income over the next few years with 60 % of his savings. Has never invested, doesn't know how bonds or diversification work, and would sell part after a fall.",
+   "expected_level": 1,
+   "answers": {
+    "Q1": "b",
+    "Q2": "d",
+    "Q3": "c",
+    "Q4": "b",
+    "Q5": "d",
+    "Q6": "e",
+    "Q7": "d",
+    "Q8": "d",
+    "Q9": "a",
+    "Q10": "b",
+    "Q11": "a",
+    "Q12": "b",
+    "Q13": "a",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "P03",
+   "story": "Laia, 45, civil servant with a mortgage (20 % of income) and over a year of savings aside. Invests 30 % of savings for her children's university in 8 years. Bought funds once or twice, knows the basics, would wait out a fall, likes the middle range.",
+   "expected_level": 3,
+   "answers": {
+    "Q1": "c",
+    "Q2": "c",
+    "Q3": "e",
+    "Q4": "c",
+    "Q5": "d",
+    "Q6": "c",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "b",
+    "Q10": "c",
+    "Q11": "c",
+    "Q12": "c",
+    "Q13": "c",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "P04",
+   "story": "Pere, 35, self-employed with very variable income, 2 months of savings aside, wants to invest 50 % of his savings for retirement in ~15 years. Trades several times a year and loves risk: buys more in falls, picks the widest range.",
+   "expected_level": 2,
+   "answers": {
+    "Q1": "d",
+    "Q2": "d",
+    "Q3": "b",
+    "Q4": "b",
+    "Q5": "b",
+    "Q6": "d",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "d",
+    "Q10": "e",
+    "Q11": "e",
+    "Q12": "e",
+    "Q13": "e",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "P05",
+   "story": "Anna, 30, permanent job, 4 months of savings aside, investing 60 % of her savings for a house deposit in 3 years. Knows little about bonds, never invested, would wait out a fall.",
+   "expected_level": 2,
+   "answers": {
+    "Q1": "b",
+    "Q2": "b",
+    "Q3": "c",
+    "Q4": "b",
+    "Q5": "c",
+    "Q6": "e",
+    "Q7": "d",
+    "Q8": "a",
+    "Q9": "a",
+    "Q10": "c",
+    "Q11": "b",
+    "Q12": "b",
+    "Q13": "b",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "P06",
+   "story": "Ricard, 52, executive with salary plus rental income, more than a year of savings aside, investing under 10 % of his savings for 15 years. Invests monthly, expert, buys more in falls, picks the widest range.",
+   "expected_level": 5,
+   "answers": {
+    "Q1": "d",
+    "Q2": "e",
+    "Q3": "e",
+    "Q4": "e",
+    "Q5": "e",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "e",
+    "Q10": "e",
+    "Q11": "e",
+    "Q12": "d",
+    "Q13": "d",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "P07",
+   "story": "Núria, 24, student with no regular income and one month of savings, wants to invest an inheritance that is 90 % of what she has, for 20+ years. Never invested, doesn't know the quiz answers, says she would buy more in a fall. After the explanation of what a 20 % fall means, she says she would wait.",
+   "expected_level": 2,
+   "answers": {
+    "Q1": "e",
+    "Q2": "e",
+    "Q3": "b",
+    "Q4": "a",
+    "Q5": "a",
+    "Q6": "e",
+    "Q7": "d",
+    "Q8": "d",
+    "Q9": "a",
+    "Q10": "e",
+    "Q11": "e",
+    "Q12": "d",
+    "Q13": "e",
+    "Q14": "b"
+   },
+   "follow_ups": {
+    "X2": "c"
+   },
+   "expected_flags": [
+    "X2"
+   ]
+  },
+  {
+   "id": "P08",
+   "story": "Xavier, 40, permanent job, 9 months of savings aside, mortgage takes 30 % of income. Invests 40 % of savings to grow wealth over 5–10 years. Invests yearly, knows the basics, would wait in a fall, picks a fairly wide range.",
+   "expected_level": 3,
+   "answers": {
+    "Q1": "c",
+    "Q2": "e",
+    "Q3": "d",
+    "Q4": "c",
+    "Q5": "c",
+    "Q6": "b",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "c",
+    "Q10": "c",
+    "Q11": "d",
+    "Q12": "c",
+    "Q13": "c",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "P09",
+   "story": "Montse, 58, permanent job, retires in 7 years, over a year of savings aside, investing 20 % of savings. Experienced, but dislikes losses: would sell part in a fall and picks a narrow range.",
+   "expected_level": 2,
+   "answers": {
+    "Q1": "c",
+    "Q2": "d",
+    "Q3": "e",
+    "Q4": "d",
+    "Q5": "c",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "c",
+    "Q10": "b",
+    "Q11": "b",
+    "Q12": "b",
+    "Q13": "b",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "P10",
+   "story": "Carles, 33, permanent job, 2 months of savings. Calls this money his emergency cushion but says he won't need it for 10+ years. Asked again, he admits he might need it at short notice.",
+   "expected_level": 1,
+   "answers": {
+    "Q1": "d",
+    "Q2": "a",
+    "Q3": "b",
+    "Q4": "c",
+    "Q5": "c",
+    "Q6": "d",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "b",
+    "Q10": "c",
+    "Q11": "c",
+    "Q12": "c",
+    "Q13": "c",
+    "Q14": "a"
+   },
+   "follow_ups": {
+    "X3": "a"
+   },
+   "expected_flags": [
+    "X3"
+   ]
+  },
+  {
+   "id": "P11",
+   "story": "Elena, 38, permanent job, 9 months aside, mortgage 15 %, invests 40 % for retirement in ~15 years. Says she'd buy more in a fall but picks the narrowest range; asked which describes her better, she picks the narrow range.",
+   "expected_level": 2,
+   "answers": {
+    "Q1": "d",
+    "Q2": "d",
+    "Q3": "d",
+    "Q4": "c",
+    "Q5": "c",
+    "Q6": "c",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "b",
+    "Q10": "e",
+    "Q11": "a",
+    "Q12": "c",
+    "Q13": "b",
+    "Q14": "a"
+   },
+   "follow_ups": {
+    "X4": "b"
+   },
+   "expected_flags": [
+    "X4"
+   ]
+  },
+  {
+   "id": "P12",
+   "story": "Toni, 70, wealthy retiree with pension and rents, over a year aside, invests under 10 % of savings for his heirs (10–20 years). Experienced, calm, middle-of-the-road answers.",
+   "expected_level": 3,
+   "answers": {
+    "Q1": "d",
+    "Q2": "e",
+    "Q3": "e",
+    "Q4": "e",
+    "Q5": "e",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "c",
+    "Q10": "c",
+    "Q11": "c",
+    "Q12": "c",
+    "Q13": "c",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "P13",
+   "story": "Sara, 26, junior with a permanent job, 2 months aside, invests 30 % of savings for retirement (20+ years). Knows the theory but never invested. Would wait, middle range, would keep adding regularly.",
+   "expected_level": 3,
+   "answers": {
+    "Q1": "e",
+    "Q2": "d",
+    "Q3": "b",
+    "Q4": "c",
+    "Q5": "c",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "a",
+    "Q10": "c",
+    "Q11": "c",
+    "Q12": "d",
+    "Q13": "c",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "P14",
+   "story": "Jordi, 48, permanent job, mortgage 15 %, 9 months aside. Saving 40 % of savings for his two kids' university in 4 years. Some experience, moderate answers.",
+   "expected_level": 2,
+   "answers": {
+    "Q1": "b",
+    "Q2": "c",
+    "Q3": "d",
+    "Q4": "c",
+    "Q5": "c",
+    "Q6": "c",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "b",
+    "Q10": "c",
+    "Q11": "c",
+    "Q12": "c",
+    "Q13": "b",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "P15",
+   "story": "Lucía, 31, permanent job, 4 months aside, invests 30 % of savings with no fixed goal for 10–20 years. Some experience, middle answers. Wants only funds whose objective is sustainable investment.",
+   "expected_level": 3,
+   "answers": {
+    "Q1": "d",
+    "Q2": "e",
+    "Q3": "c",
+    "Q4": "c",
+    "Q5": "c",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "b",
+    "Q10": "c",
+    "Q11": "c",
+    "Q12": "c",
+    "Q13": "c",
+    "Q14": "d"
+   },
+   "expected_esg": "sustainable_objective"
+  },
+  {
+   "id": "P16",
+   "story": "Marc, 44, permanent job, 9 months aside, small mortgage, invests 20 % for retirement in ~15 years. Invests yearly, knows the basics, rarely checks his portfolio, accepts a fairly wide range and returns with a 1-in-5 chance of loss.",
+   "expected_level": 4,
+   "answers": {
+    "Q1": "d",
+    "Q2": "d",
+    "Q3": "d",
+    "Q4": "d",
+    "Q5": "c",
+    "Q6": "d",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "c",
+    "Q10": "d",
+    "Q11": "d",
+    "Q12": "c",
+    "Q13": "d",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "P17",
+   "story": "Rosa, 62, temporary contract, less than a month of savings left, wants to invest more than 75 % of her savings. Some experience, moderate answers.",
+   "expected_level": 1,
+   "answers": {
+    "Q1": "c",
+    "Q2": "e",
+    "Q3": "a",
+    "Q4": "a",
+    "Q5": "b",
+    "Q6": "c",
+    "Q7": "b",
+    "Q8": "d",
+    "Q9": "b",
+    "Q10": "c",
+    "Q11": "c",
+    "Q12": "c",
+    "Q13": "c",
+    "Q14": "a"
+   },
+   "expected_flags": [
+    "X5"
+   ]
+  },
+  {
+   "id": "P18",
+   "story": "Albert, 36, permanent job, 9 months aside, no debts, trades monthly and loves risk, but needs the money in 5–10 years. Gets the bond question wrong.",
+   "expected_level": 3,
+   "answers": {
+    "Q1": "c",
+    "Q2": "e",
+    "Q3": "d",
+    "Q4": "d",
+    "Q5": "c",
+    "Q6": "e",
+    "Q7": "a",
+    "Q8": "a",
+    "Q9": "e",
+    "Q10": "e",
+    "Q11": "e",
+    "Q12": "e",
+    "Q13": "e",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "P19",
+   "story": "Irene, 29, permanent job, 9 months aside, no debts, invests 20 % for retirement in ~15 years. Never invested and answers 'I don't know' to both quiz questions. Middle answers on risk.",
+   "expected_level": 3,
+   "answers": {
+    "Q1": "d",
+    "Q2": "d",
+    "Q3": "d",
+    "Q4": "d",
+    "Q5": "c",
+    "Q6": "e",
+    "Q7": "d",
+    "Q8": "d",
+    "Q9": "a",
+    "Q10": "c",
+    "Q11": "c",
+    "Q12": "c",
+    "Q13": "c",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "P20",
+   "story": "David, 55, wealthy and experienced, wants to buy a boat next year with this money, but answers like a risk lover. Asked again, he says he would need the money anyway.",
+   "expected_level": 1,
+   "answers": {
+    "Q1": "a",
+    "Q2": "b",
+    "Q3": "e",
+    "Q4": "d",
+    "Q5": "e",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "d",
+    "Q10": "e",
+    "Q11": "d",
+    "Q12": "d",
+    "Q13": "d",
+    "Q14": "a"
+   },
+   "follow_ups": {
+    "X1": "a"
+   },
+   "expected_flags": [
+    "X1"
+   ]
+  }
+ ]
+}
