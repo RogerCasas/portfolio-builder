@@ -38,6 +38,14 @@ def test_portfolio_end_to_end():
         p = body["portfolio"]
         assert p["level"] == 3 and 0.30 <= p["block_weights"]["equity"] <= 0.55
         assert all(h["reason"] for h in p["holdings"])
+        assert body["explanation"]["writer"] == "template"  # no PB_EXPLAINER in tests
+
+        ca = client.post("/portfolio", json={"answers": middle(), "language": "ca"}).json()
+        assert ca["explanation"]["language"] == "ca"
+        assert (
+            client.post("/portfolio", json={"answers": middle(), "language": "fr"}).status_code
+            == 422
+        )
 
         green = client.post("/portfolio", json={"answers": {**middle(), "Q14": "d"}}).json()
         assert any(n.startswith("ESG preference") for n in green["portfolio"]["notes"])
@@ -45,6 +53,7 @@ def test_portfolio_end_to_end():
         pending = {**middle(), "Q1": "a", "Q10": "e", "Q11": "e", "Q12": "e", "Q13": "e"}
         held = client.post("/portfolio", json={"answers": pending}).json()
         assert held["portfolio"] is None and held["profile"]["pending_follow_ups"] == ["X1"]
+        assert held["explanation"] is None
 
         assert client.post("/portfolio", json={"answers": {"Q1": "a"}}).status_code == 422
     finally:

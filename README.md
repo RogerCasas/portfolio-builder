@@ -4,7 +4,7 @@
 
 > **Educational demo, not investment advice.** Synthetic users only; no real client data.
 
-**Status: in progress (milestone 4 of 6: model portfolios).**
+**Status: in progress (milestone 5 of 6: explanations).**
 
 ## Business problem
 Before a bank recommends investments, EU rules (MiFID II) require it to assess the client's knowledge and experience, financial situation and capacity for loss, objectives, risk tolerance, and sustainability preferences. Self-assessment questions ("rate your risk tolerance from 1 to 10") are unreliable, and the step from a profile to a concrete portfolio is often a black box.
@@ -93,6 +93,21 @@ How to read it, honestly:
 - In 2022 only one of the three bond funds existed yet, and it is a short-duration fund, so the replay understates how much bonds fell that year.
 
 `POST /portfolio` runs the whole journey: answers → profile → portfolio. While a follow-up question is pending it returns the profile without a portfolio, because the level could still change. It reads the local store and answers 503 with the build commands if the store isn't there.
+
+## Explanations
+Every result comes with an explanation in English, Spanish or Catalan (`"language": "en" | "es" | "ca"` in `POST /portfolio`). The rule from [fund-doc-assistant](https://github.com/RogerCasas/fund-doc-assistant) applies: **the code decides, and the language model only phrases.**
+
+1. **Reason codes.** The code first writes down every fact behind the result as data: the level and the limit that set it, any consistency check and how it was settled, the equity / bond / money-market split and its range, expected and target volatility, each fund with its weight, cost and rank, the total cost, the ESG adaptation and the disclaimer.
+2. **A writer.** Built-in sentences in each language fill in those facts and always work, with no model, in CI and in Docker. With `PB_EXPLAINER=ollama`, a local model (Ollama, `qwen2.5:7b` by default) writes the text from the same reason codes instead.
+3. **A faithfulness check** runs before anything is shown:
+   - every number in the text must appear in the reason codes (rounding to a whole number or one decimal is allowed);
+   - the required reasons (level, split, risk, cost, disclaimer, and ESG when stated) must be cited;
+   - no made-up reason may be cited;
+   - the text must be in the language that was asked for.
+
+   A model text that fails gets one retry, with the problems listed. If it fails again, the built-in sentences are used, and the response says so (`writer`, `attempts`, `problems`). Nothing unchecked reaches the user.
+
+Tests prove that the built-in sentences pass the check for every level in all three languages, and that the check catches an invented number, a missing disclaimer, a made-up reason and the wrong language. Fake model replies cover the retry, the fallback, and a model that isn't running. The next step is an evaluation script that measures how often the local model passes the check on the first try.
 
 ## Licence
 MIT

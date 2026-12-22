@@ -22,7 +22,7 @@ PLAN
 
 import sqlite3
 from dataclasses import asdict, dataclass, field
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 import pandas as pd
@@ -87,6 +87,9 @@ class Holding:
     ter: float
     vol: float
     reason: str
+    rank: int  # position in the block's cheapest-first list
+    n_eligible: int  # funds that passed the block's filters
+    max_corr: float | None  # highest correlation with funds picked before it in the block
 
 
 @dataclass
@@ -132,24 +135,33 @@ def candidates(universe: pd.DataFrame, rets: pd.DataFrame, block: str) -> pd.Dat
 # HOW:    walk the cheapest-first list; skip a fund if its management group already has a fund in
 #         this block or MAX_PER_GROUP in the portfolio, or if it correlates ≥ MAX_PAIR_CORR with a
 #         fund already picked in this block. Stop at n_funds.
-# RESULT: list of (isin, reason); group_count is updated in place.
+# RESULT: list of Pick (isin, reason text, rank, eligible count, max correlation);
+#         group_count is updated in place.
+class Pick(NamedTuple):
+    isin: str
+    reason: str
+    rank: int
+    n_eligible: int
+    max_corr: float | None
+
+
 def pick(
     cands: pd.DataFrame, rets: pd.DataFrame, block: str, group_count: dict[str, int]
-) -> list[tuple[str, str]]:
-    picked: list[tuple[str, str]] = []
+) -> list[Pick]:
+    picked: list[Pick] = []
     block_groups: set[str] = set()
     corr = rets[cands.index].corr()
     for rank, (isin, row) in enumerate(cands.iterrows(), start=1):
         group = row["manager_group"] or row["manager"]
         if group in block_groups or group_count.get(group, 0) >= MAX_PER_GROUP:
             continue
-        if picked and corr.loc[isin, [p for p, _ in picked]].max() >= MAX_PAIR_CORR:
+        max_c = float(corr.loc[isin, [p.isin for p in picked]].max()) if picked else None
+        if max_c is not None and max_c >= MAX_PAIR_CORR:
             continue
         reason = f"#{rank} cheapest of {len(cands)} eligible {block.replace('_', ' ')} funds"
-        if picked:
-            max_c = corr.loc[isin, [p for p, _ in picked]].max()
+        if max_c is not None:
             reason += f"; max correlation with funds already picked {max_c:.2f}"
-        picked.append((isin, reason))
+        picked.append(Pick(isin, reason, rank, len(cands), max_c))
         block_groups.add(group)
         group_count[group] = group_count.get(group, 0) + 1
         if len(picked) == BLOCK_RULES[block].n_funds:
@@ -197,12 +209,12 @@ def build(
 ) -> Portfolio:
     rule = LEVELS[level]
     group_count: dict[str, int] = {}
-    picks: dict[str, list[tuple[str, str]]] = {}
+    picks: dict[str, list[Pick]] = {}
     for block in BLOCKS:
         picks[block] = pick(candidates(universe, rets, block), rets, block, group_count)
         if not picks[block]:
             raise ValueError(f"no eligible {block} funds in the universe")
-    order = [isin for b in BLOCKS for isin, _ in picks[b]]
+    order = [p.isin for b in BLOCKS for p in picks[b]]
     cov, shrink = riskmodel.ledoit_wolf(rets[order].to_numpy())
 
     inner: dict[str, np.ndarray] = {}
@@ -215,8 +227,8 @@ def build(
     equity, vol = tune_equity(rule, inner, order, cov)
     block_weights = {cat.EQUITY: equity, cat.BOND: 1 - equity - rule.money, cat.MONEY: rule.money}
     w = full_weights(block_weights, inner, order)
-    reasons = {isin: r for b in BLOCKS for isin, r in picks[b]}
-    blocks_of = {isin: b for b in BLOCKS for isin, _ in picks[b]}
+    info = {p.isin: p for b in BLOCKS for p in picks[b]}
+    blocks_of = {p.isin: b for b in BLOCKS for p in picks[b]}
     holdings = [
         Holding(
             isin=isin,
@@ -226,7 +238,10 @@ def build(
             weight=round(float(wi), 4),
             ter=float(universe.at[isin, "ter"]),
             vol=round(float(universe.at[isin, "vol_ann"]), 4),
-            reason=reasons[isin],
+            reason=info[isin].reason,
+            rank=info[isin].rank,
+            n_eligible=info[isin].n_eligible,
+            max_corr=None if info[isin].max_corr is None else round(info[isin].max_corr, 2),
         )
         for isin, wi in zip(order, w, strict=True)
         if wi > 0
