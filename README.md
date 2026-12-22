@@ -111,5 +111,24 @@ Every result comes with an explanation in English, Spanish or Catalan (`"languag
 
 Tests prove that the built-in sentences pass the check for every level in all three languages, and that the check catches an invented number, a missing disclaimer, a made-up reason and the wrong language. Fake model replies cover the retry, the fallback, and a model that isn't running. **How often does the local model pass?** `scripts\eval_explanations.py` runs every synthetic investor in all three languages through the local model. It counts how often the text passed the check on the first try, passed after the retry, or was rejected twice (the user then sees the built-in sentences), and which mistakes were most common. The same script runs monthly and on demand in the [Explanation eval](.github/workflows/eval.yml) workflow on a GitHub runner, with the synthetic market.
 
+First run: `qwen2.5:7b` on a laptop CPU, 20 dev investors × 3 languages on the synthetic market, median 42 s per explanation.
+| Language | Passed on the first try | Passed after the retry | Rejected twice → built-in sentences |
+|---|---|---|---|
+| English | 75 % | 20 % | 5 % |
+| Spanish | 55 % | 40 % | 5 % |
+| Catalan | 65 % | 25 % | 10 % |
+
+93 % of the 60 model texts passed the check and would be shown. The check never caught an invented number or a wrong language. All 43 problems were paragraphs that left out a required reason, most often the disclaimer (19) and the cost (10). Two changes followed:
+- The disclaimer and the ESG note are now always the fixed wording, added by code. Compliance text shouldn't be paraphrased anyway.
+- The prompt now gives the model a paragraph plan to follow.
+
+**"Passed" means passed this check, not "correct"**; see Limitations.
+
+## Limitations
+- **The explanation check is narrow.** It proves that every number in the text exists somewhere in the reason codes, that the required reasons are cited and that the language is right. It does not prove that a number sits next to the right fact: a text that swaps the volatility and the cost would pass. It also doesn't catch claims without numbers, such as "guaranteed" or "safe". A test in `tests/test_explain.py` pins this down, so a stronger checker will show up as a change in that test. Until then, the built-in sentences are the default, and the model is opt-in (`PB_EXPLAINER=ollama`).
+- **The backtest is not a track record** (look-ahead and survivorship; see Model portfolios).
+- **The ESG preference is recorded but not applied**, because the public data has no reliable sustainability label per fund.
+- **The questionnaire's levels were checked against 30 synthetic investors, not real clients.**
+
 ## Licence
 MIT

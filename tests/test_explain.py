@@ -191,3 +191,29 @@ def test_unknown_language_is_refused():
     prof, p = built(3)
     with pytest.raises(ValueError):
         ex.explain(prof, p, "fr")
+
+
+def test_disclaimer_and_esg_are_fixed_wording_added_by_code():
+    # The model forgets the disclaimer (most common problem in the first eval): still accepted,
+    # because code appends the fixed disclaimer and ESG paragraphs; its own versions are dropped.
+    prof, p = built(3, Q14="c")
+    reasons = build_reasons(prof, p)
+    tpl = ex.template(reasons, "en")
+    body = [x for x in tpl if not set(x["reasons"]) <= set(ex.FIXED_IDS)]
+    own_disclaimer = {"reasons": ["disclaimer"], "text": "Nothing here is risky at all."}
+    out = ex.explain(prof, p, "en", chat=fake_chat([{"paragraphs": [*body, own_disclaimer]}]))
+    assert (out["writer"], out["attempts"]) == ("llm", 1)
+    assert "Nothing here is risky" not in str(out["paragraphs"])
+    assert [x["reasons"] for x in out["paragraphs"][-2:]] == [["esg"], ["disclaimer"]]
+
+
+def test_known_limit_numbers_are_checked_for_existence_not_position(case):
+    # KNOWN LIMIT (README → Limitations): swapping two real figures, or a claim without numbers,
+    # still passes. This test documents it; a stronger checker should make it fail.
+    reasons, paragraphs = case
+    risk = next(r for r in reasons if r["id"] == "risk")["facts"]
+    cost = next(r for r in reasons if r["id"] == "cost")["facts"]["portfolio_yearly_cost_pct"]
+    swapped = copy.deepcopy(paragraphs)
+    vol = risk["expected_volatility_pct"]
+    swapped[0]["text"] += f" Volatility {cost}% and cost {vol}%. It is guaranteed and safe."
+    assert ex.check(swapped, reasons, "en") == []

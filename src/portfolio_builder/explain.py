@@ -11,8 +11,13 @@ PLAN
   2. template(): a writer made of fixed sentences per language, filled from the reason codes.
      Always available (CI, Docker, no Ollama), and it must pass check() itself (tested).
   3. explain(): with a chat function (local Ollama), ask the model to write from the reason
-     codes; check; on failure retry once, telling it what was wrong; if it still fails, use the
-     template and keep the problems in the result, so nothing unchecked ever reaches the user.
+     codes, following a fixed paragraph plan; the disclaimer and the ESG note are always the
+     fixed template wording, appended by code. Check; on failure retry once, telling it what was
+     wrong; if it still fails, use the template and keep the problems in the result, so nothing
+     unchecked ever reaches the user.
+  LIMIT: check() proves every number EXISTS in the reason codes, not that it sits next to the
+     right fact (a swapped volatility and cost would pass), and it does not catch claims without
+     numbers ("guaranteed", "safe"). See README → Limitations.
 """
 
 import json
@@ -398,16 +403,30 @@ Use ONLY the facts in the reason codes you are given. Rules:
   Write numbers as digits. Do not compute new numbers (no sums, differences or averages).
 - Do not add advice, predictions or facts that are not in the reason codes.
 - Each paragraph lists the ids of the reason codes it uses in "reasons".
-- Cover these reason ids at least once: {required}.
+- Write exactly these paragraphs, in this order, citing these ids:
+{plan}
+- Do not write a disclaimer or a note on sustainability: fixed wording is added after your text.
 - Translate field values (level names, limits, asset classes) into {language_name};
   keep fund names exactly as given.
 Reply with JSON: {{"paragraphs": [{{"reasons": ["level"], "text": "..."}}, ...]}}"""
 
+# Fixed wording, never left to the model (eval 2026-12-22: the disclaimer was the reason most
+# often missing, 19 of 43 problems). Compliance text should not be paraphrased anyway.
+FIXED_IDS = ("esg", "disclaimer")
+
+
+def _plan(reasons: list[dict[str, Any]]) -> str:
+    ids = {r["id"] for r in reasons}
+    steps = [
+        ["level"] + (["follow_up"] if "follow_up" in ids else []),
+        ["allocation", "risk"],
+        ["funds", "cost"],
+    ] + ([["backtest"]] if "backtest" in ids else [])
+    return "\n".join(f"  {i}. {json.dumps(step)}" for i, step in enumerate(steps, 1))
+
 
 def _llm(chat: ChatFn, reasons: list[dict[str, Any]], language: str, problems: list[str]) -> list:
-    system = SYSTEM.format(
-        language_name=LANGUAGE_NAMES[language], required=", ".join(sorted(required_ids(reasons)))
-    )
+    system = SYSTEM.format(language_name=LANGUAGE_NAMES[language], plan=_plan(reasons))
     user = "Reason codes:\n" + json.dumps(reasons, ensure_ascii=False, indent=1)
     if problems:
         user += (
@@ -417,7 +436,14 @@ def _llm(chat: ChatFn, reasons: list[dict[str, Any]], language: str, problems: l
         )
     reply = chat(system, user, SCHEMA)
     paragraphs = reply.get("paragraphs", []) if isinstance(reply, dict) else []
-    return [p for p in paragraphs if isinstance(p, dict)]
+    # keep the model's paragraphs except any it wrote for the fixed ids, then add the fixed ones
+    own = [
+        p
+        for p in paragraphs
+        if isinstance(p, dict) and not set(p.get("reasons", [])) <= set(FIXED_IDS)
+    ]
+    fixed = [p for p in template(reasons, language) if set(p["reasons"]) <= set(FIXED_IDS)]
+    return own + fixed if own else []
 
 
 # GOAL:   the explanation shown to the user, always faithful.
