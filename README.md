@@ -122,6 +122,17 @@ First run: `qwen2.5:7b` on a laptop CPU, 20 dev investors × 3 languages on the 
 - The disclaimer and the ESG note are now always the fixed wording, added by code. Compliance text shouldn't be paraphrased anyway.
 - The prompt now gives the model a paragraph plan to follow.
 
+Second run, same setup after those two changes, median 26 s per explanation:
+| Language | Passed on the first try | Passed after the retry | Rejected twice → built-in sentences |
+|---|---|---|---|
+| English | 100 % | 0 % | 0 % |
+| Spanish | 95 % | 5 % | 0 % |
+| Catalan | 100 % | 0 % | 0 % |
+
+All 60 model texts passed the check (one after its retry); the only problems were 3 missing reasons in that one case. Read this with two caveats:
+- **Part of the gain is code, not the model.** The disclaimer, the most common miss, can no longer be missed because code adds it. The model also writes less, which is why it is faster.
+- **It is measured on the cases that drove the fix.** These are the same 20 dev investors whose mistakes shaped the prompt, so this is a tuned score, not a test score. A run on investors the prompt has never seen is planned before the project closes.
+
 **"Passed" means passed this check, not "correct"**; see Limitations.
 
 ## Limitations
