@@ -1,0 +1,225 @@
+{
+ "set": "heldout",
+ "note": "FROZEN 2026-12-22. Written with the dev set, before any scorer run. Run only at milestones; never used to decide a fix.",
+ "personas": [
+  {
+   "id": "H01",
+   "story": "Clara, 41, permanent job, 9 months aside, mortgage 15 %, invests 20 % of savings for retirement in 25 years. Invests yearly, knows the basics, would wait in a fall, accepts a fairly wide range and keeps adding.",
+   "expected_level": 4,
+   "answers": {
+    "Q1": "e",
+    "Q2": "d",
+    "Q3": "d",
+    "Q4": "d",
+    "Q5": "c",
+    "Q6": "c",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "c",
+    "Q10": "c",
+    "Q11": "d",
+    "Q12": "d",
+    "Q13": "c",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "H02",
+   "story": "Ferran, 73, widower living on a pension, over a year aside, wants to invest 60 % of his savings for 5–10 years. Never invested, doesn't know the quiz answers, would sell part in a fall, prefers a sure result.",
+   "expected_level": 1,
+   "answers": {
+    "Q1": "c",
+    "Q2": "e",
+    "Q3": "e",
+    "Q4": "b",
+    "Q5": "d",
+    "Q6": "e",
+    "Q7": "d",
+    "Q8": "d",
+    "Q9": "a",
+    "Q10": "b",
+    "Q11": "b",
+    "Q12": "b",
+    "Q13": "a",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "H03",
+   "story": "Paula, 34, freelance designer with variable income, 4 months aside, invests 30 % for retirement in ~15 years. Invests several times a year, knows the basics, would wait and keep adding. Prefers funds that promote environmental or social features.",
+   "expected_level": 3,
+   "answers": {
+    "Q1": "d",
+    "Q2": "d",
+    "Q3": "c",
+    "Q4": "c",
+    "Q5": "b",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "d",
+    "Q10": "c",
+    "Q11": "c",
+    "Q12": "d",
+    "Q13": "c",
+    "Q14": "c"
+   },
+   "expected_esg": "promotes_esg"
+  },
+  {
+   "id": "H04",
+   "story": "Oriol, 27, permanent job, 4 months aside, invests 20 % for retirement (20+ years) through an app every month. Knows the theory, buys more in falls, picks the widest range.",
+   "expected_level": 4,
+   "answers": {
+    "Q1": "e",
+    "Q2": "d",
+    "Q3": "c",
+    "Q4": "d",
+    "Q5": "c",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "e",
+    "Q10": "e",
+    "Q11": "e",
+    "Q12": "e",
+    "Q13": "e",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "H05",
+   "story": "Silvia, 50, permanent job, 4 months aside, will use more than 75 % of her savings to buy a house in 3 years. Some experience, moderate answers.",
+   "expected_level": 2,
+   "answers": {
+    "Q1": "b",
+    "Q2": "b",
+    "Q3": "c",
+    "Q4": "a",
+    "Q5": "c",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "b",
+    "Q10": "c",
+    "Q11": "c",
+    "Q12": "c",
+    "Q13": "b",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "H06",
+   "story": "Guillem, 39, permanent job, 9 months aside, small mortgage, invests 40 % for ~15 years. Says he'd sell everything after a 20 % fall but picks the widest range; asked which describes him better, he picks the fall answer.",
+   "expected_level": 2,
+   "answers": {
+    "Q1": "d",
+    "Q2": "e",
+    "Q3": "d",
+    "Q4": "c",
+    "Q5": "c",
+    "Q6": "d",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "c",
+    "Q10": "a",
+    "Q11": "e",
+    "Q12": "c",
+    "Q13": "c",
+    "Q14": "a"
+   },
+   "follow_ups": {
+    "X4": "a"
+   },
+   "expected_flags": [
+    "X4"
+   ]
+  },
+  {
+   "id": "H07",
+   "story": "Mercè, 60, civil servant retiring in 5 years, over a year aside, invests 30 % to spend gradually in retirement (5–10 years). Invests yearly, moderate answers. Wants to avoid weapons, tobacco and coal.",
+   "expected_level": 3,
+   "answers": {
+    "Q1": "c",
+    "Q2": "d",
+    "Q3": "e",
+    "Q4": "c",
+    "Q5": "d",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "c",
+    "Q10": "c",
+    "Q11": "c",
+    "Q12": "c",
+    "Q13": "c",
+    "Q14": "b"
+   },
+   "expected_esg": "exclusions"
+  },
+  {
+   "id": "H08",
+   "story": "Hugo, 22, student with a temporary part-time job, 2 months aside, invests 20 % for 20+ years. Knows the theory, never invested, would wait and keep adding. Prefers funds that promote environmental or social features.",
+   "expected_level": 3,
+   "answers": {
+    "Q1": "e",
+    "Q2": "d",
+    "Q3": "b",
+    "Q4": "d",
+    "Q5": "b",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "a",
+    "Q10": "c",
+    "Q11": "c",
+    "Q12": "d",
+    "Q13": "c",
+    "Q14": "c"
+   },
+   "expected_esg": "promotes_esg"
+  },
+  {
+   "id": "H09",
+   "story": "Teresa, 46, permanent job, 2 months aside, mortgage 8 %. Calls this money her emergency cushion and thinks she won't need it for 5–10 years. Some experience, middle answers.",
+   "expected_level": 1,
+   "answers": {
+    "Q1": "c",
+    "Q2": "a",
+    "Q3": "b",
+    "Q4": "c",
+    "Q5": "c",
+    "Q6": "d",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "b",
+    "Q10": "c",
+    "Q11": "c",
+    "Q12": "c",
+    "Q13": "c",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "H10",
+   "story": "Bernat, 57, very wealthy with several income sources, over a year aside, invests under 10 % of savings for 15 years. Invests monthly, expert, buys more in falls, accepts big swings.",
+   "expected_level": 5,
+   "answers": {
+    "Q1": "d",
+    "Q2": "e",
+    "Q3": "e",
+    "Q4": "e",
+    "Q5": "e",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "e",
+    "Q10": "e",
+    "Q11": "d",
+    "Q12": "d",
+    "Q13": "d",
+    "Q14": "a"
+   }
+  }
+ ]
+}

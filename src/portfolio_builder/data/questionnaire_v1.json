@@ -436,5 +436,75 @@
     }
    ]
   }
+ ],
+ "followups": [
+  {
+   "id": "X1",
+   "text": "You need the money soon, but you said you accept big swings. If your investment fell 20 % right before you needed the money, could you wait for it to recover?",
+   "options": [
+    {
+     "id": "a",
+     "text": "No, I would need the money anyway"
+    },
+    {
+     "id": "b",
+     "text": "Yes, I could wait two years or more"
+    }
+   ]
+  },
+  {
+   "id": "X2",
+   "text": "A 20 % fall means €10,000 becomes €8,000, and it can take years to recover. Knowing that, what would you do if it happened in one month?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Sell everything to stop the loss"
+    },
+    {
+     "id": "b",
+     "text": "Sell part of it"
+    },
+    {
+     "id": "c",
+     "text": "Wait for it to recover"
+    },
+    {
+     "id": "d",
+     "text": "Nothing: I check it only once or twice a year"
+    },
+    {
+     "id": "e",
+     "text": "Invest more while prices are low"
+    }
+   ]
+  },
+  {
+   "id": "X3",
+   "text": "You said this money is an emergency cushion. Might you need to take some of it out at short notice?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Yes, that is possible"
+    },
+    {
+     "id": "b",
+     "text": "No, I have a separate emergency cushion"
+    }
+   ]
+  },
+  {
+   "id": "X4",
+   "text": "Two of your answers point in different directions. Which one describes you better?",
+   "options": [
+    {
+     "id": "a",
+     "text": "My answer about what I would do after a 20 % fall"
+    },
+    {
+     "id": "b",
+     "text": "My choice of the range of possible results"
+    }
+   ]
+  }
  ]
 }
