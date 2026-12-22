@@ -1,0 +1,279 @@
+{
+ "set": "heldout2",
+ "note": "FROZEN 2026-12-22, before any run (scorer or explanations). Fresh held-out batch for M6 because the first held-out set was spent in M3. Expected levels set by judgement from the story. Run only at milestones; never used to decide a fix.",
+ "personas": [
+  {
+   "id": "N01",
+   "story": "Alba, 33, nurse with a permanent job, 6 months of expenses aside, mortgage 20 % of income. Invests 25–50 % of her savings for retirement in 20+ years. Buys a fund about once a year, knows the basics, would wait in a fall and is happy with a middle range of results.",
+   "expected_level": 3,
+   "answers": {
+    "Q1": "e",
+    "Q2": "d",
+    "Q3": "d",
+    "Q4": "c",
+    "Q5": "c",
+    "Q6": "c",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "c",
+    "Q10": "c",
+    "Q11": "c",
+    "Q12": "c",
+    "Q13": "c",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "N02",
+   "story": "Enric, 69, retired on a pension, over a year aside, no debts. Puts 25–50 % of his savings into this to grow it a little over 2–5 years. Has never invested, isn't sure about bonds, would sell part in a fall and wants the narrowest range.",
+   "expected_level": 1,
+   "answers": {
+    "Q1": "b",
+    "Q2": "e",
+    "Q3": "e",
+    "Q4": "c",
+    "Q5": "d",
+    "Q6": "e",
+    "Q7": "d",
+    "Q8": "a",
+    "Q9": "a",
+    "Q10": "b",
+    "Q11": "a",
+    "Q12": "b",
+    "Q13": "a",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "N03",
+   "story": "Ivan, 29, software developer with a permanent job, 9 months aside, no debts. Invests 10–25 % of his savings every month through an app, for 20+ years, to grow his wealth. Knows the quiz answers, would buy more in a fall, accepts a wide range.",
+   "expected_level": 4,
+   "answers": {
+    "Q1": "e",
+    "Q2": "e",
+    "Q3": "d",
+    "Q4": "d",
+    "Q5": "c",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "e",
+    "Q10": "e",
+    "Q11": "d",
+    "Q12": "d",
+    "Q13": "d",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "N04",
+   "story": "Marina, 45, temporary contract, 2 months aside, mortgage 25–40 % of income. Wants to put half her savings towards her children's education in 5–10 years. Has invested once or twice, would sell part in a fall, prefers a narrow range.",
+   "expected_level": 2,
+   "answers": {
+    "Q1": "c",
+    "Q2": "c",
+    "Q3": "b",
+    "Q4": "b",
+    "Q5": "b",
+    "Q6": "b",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "b",
+    "Q10": "b",
+    "Q11": "b",
+    "Q12": "b",
+    "Q13": "b",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "N05",
+   "story": "Pau, 38, self-employed with several stable income sources, over a year aside, mortgage under 10 %. Invests 10–25 % of savings for 10–20 years. Trades a few times a year, knows the basics, would wait in a fall. Prefers funds that promote environmental or social features.",
+   "expected_level": 3,
+   "answers": {
+    "Q1": "d",
+    "Q2": "e",
+    "Q3": "e",
+    "Q4": "d",
+    "Q5": "e",
+    "Q6": "d",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "d",
+    "Q10": "c",
+    "Q11": "c",
+    "Q12": "c",
+    "Q13": "c",
+    "Q14": "c"
+   },
+   "expected_esg": "promotes_esg"
+  },
+  {
+   "id": "N06",
+   "story": "Laura, 26, permanent job, 4 months aside, no debts. Invests 25–50 % of her savings for retirement in 20+ years. Has never invested and doesn't know the quiz answers. Would sell everything in a 20 % fall and wants a narrow range.",
+   "expected_level": 2,
+   "answers": {
+    "Q1": "e",
+    "Q2": "d",
+    "Q3": "c",
+    "Q4": "c",
+    "Q5": "c",
+    "Q6": "e",
+    "Q7": "d",
+    "Q8": "d",
+    "Q9": "a",
+    "Q10": "a",
+    "Q11": "b",
+    "Q12": "a",
+    "Q13": "b",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "N07",
+   "story": "Gerard, 50, wealthy and experienced, wants to buy a holiday flat in about a year, but answers like a risk lover. Asked again, he says he could wait two years or more if the investment fell.",
+   "expected_level": 2,
+   "answers": {
+    "Q1": "a",
+    "Q2": "b",
+    "Q3": "e",
+    "Q4": "d",
+    "Q5": "e",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "d",
+    "Q10": "e",
+    "Q11": "e",
+    "Q12": "d",
+    "Q13": "d",
+    "Q14": "a"
+   },
+   "follow_ups": {
+    "X1": "b"
+   },
+   "expected_flags": [
+    "X1"
+   ]
+  },
+  {
+   "id": "N08",
+   "story": "Carme, 64, civil servant retiring next year, over a year aside, no debts. Invests 25–50 % of savings to spend gradually over 5–10 years of retirement. Invests about once a year, knows the basics, would wait in a fall but prefers a narrow range. Wants to avoid weapons, tobacco and coal.",
+   "expected_level": 2,
+   "answers": {
+    "Q1": "c",
+    "Q2": "d",
+    "Q3": "e",
+    "Q4": "c",
+    "Q5": "d",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "c",
+    "Q10": "c",
+    "Q11": "b",
+    "Q12": "b",
+    "Q13": "b",
+    "Q14": "b"
+   },
+   "expected_esg": "exclusions"
+  },
+  {
+   "id": "N09",
+   "story": "Adrià, 31, permanent job, 2 months of his own savings aside, no debts. Calls this money an emergency fund for his parents, but over 10–20 years; asked again, he says he has a separate cushion for himself and won't touch this at short notice. Knows the basics, would wait in a fall, middle range.",
+   "expected_level": 3,
+   "answers": {
+    "Q1": "d",
+    "Q2": "a",
+    "Q3": "b",
+    "Q4": "d",
+    "Q5": "c",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "b",
+    "Q10": "c",
+    "Q11": "c",
+    "Q12": "c",
+    "Q13": "c",
+    "Q14": "a"
+   },
+   "follow_ups": {
+    "X3": "b"
+   },
+   "expected_flags": [
+    "X3"
+   ]
+  },
+  {
+   "id": "N10",
+   "story": "Rocío, 42, permanent job, 9 months aside, mortgage 15 %. Invests 10–25 % for retirement in 20+ years, monthly. Says she would sell everything in a fall, yet picks the widest range of results; asked which describes her better, she picks her answer about the fall.",
+   "expected_level": 2,
+   "answers": {
+    "Q1": "e",
+    "Q2": "d",
+    "Q3": "d",
+    "Q4": "d",
+    "Q5": "c",
+    "Q6": "c",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "e",
+    "Q10": "a",
+    "Q11": "e",
+    "Q12": "c",
+    "Q13": "c",
+    "Q14": "a"
+   },
+   "follow_ups": {
+    "X4": "a"
+   },
+   "expected_flags": [
+    "X4"
+   ]
+  },
+  {
+   "id": "N11",
+   "story": "Joel, 23, student with no regular income, 1–3 months aside, no debts. Invests 10–25 % of his savings for 20+ years to grow them. Trades every month, knows the quiz answers, would buy more in a fall and likes the widest range.",
+   "expected_level": 3,
+   "answers": {
+    "Q1": "e",
+    "Q2": "e",
+    "Q3": "b",
+    "Q4": "d",
+    "Q5": "a",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "e",
+    "Q10": "e",
+    "Q11": "e",
+    "Q12": "e",
+    "Q13": "e",
+    "Q14": "a"
+   }
+  },
+  {
+   "id": "N12",
+   "story": "Mireia, 55, permanent job, over a year aside, no debts. Invests under 10 % of her savings for 10–20 years. Trades several times a year, knows the quiz, would buy more in a fall, accepts the widest range. Wants only funds whose objective is sustainable investment.",
+   "expected_level": 5,
+   "answers": {
+    "Q1": "d",
+    "Q2": "e",
+    "Q3": "e",
+    "Q4": "e",
+    "Q5": "c",
+    "Q6": "e",
+    "Q7": "b",
+    "Q8": "a",
+    "Q9": "d",
+    "Q10": "e",
+    "Q11": "e",
+    "Q12": "d",
+    "Q13": "e",
+    "Q14": "d"
+   },
+   "expected_esg": "sustainable_objective"
+  }
+ ]
+}

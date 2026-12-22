@@ -131,7 +131,7 @@ def summarise(rows: list[dict], model: str, market_name: str) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--set", default="dev", help="personas_<set>.json (dev or heldout)")
+    ap.add_argument("--set", default="dev", help="personas_<set>.json (dev, heldout or heldout2)")
     ap.add_argument("--languages", default=",".join(LANGUAGES))
     ap.add_argument("--limit", type=int, default=0, help="first N investors only")
     ap.add_argument("--store", type=Path, help="real fund store (default: synthetic demo market)")
