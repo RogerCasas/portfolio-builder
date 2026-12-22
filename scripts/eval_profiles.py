@@ -54,7 +54,7 @@ def evaluate(personas: list[dict]) -> tuple[list[dict], dict]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--set", default="dev", choices=["dev", "heldout"])
+    ap.add_argument("--set", default="dev", choices=["dev", "heldout", "heldout2"])
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     data = json.loads((EVAL / f"personas_{a.set}.json").read_text(encoding="utf-8"))
