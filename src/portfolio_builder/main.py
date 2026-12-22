@@ -6,15 +6,24 @@ PLAN
   2. GET /health for Docker HEALTHCHECK and the CI smoke test.
   3. GET /questionnaire serves the questions without their hidden points.
   4. POST /profile turns the answers (+ follow-up answers) into a suitability profile (M3).
-  Later milestones add POST /portfolio (M4–M5).
+  5. POST /portfolio: answers → profile → model portfolio from the local fund store (M4).
+     The store is built by the scripts (it is not in the repo or the Docker image), so without
+     it the endpoint answers 503 with the commands to build it.
+  Later: explanations in words (M5).
 """
 
+import os
+import sqlite3
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+import pandas as pd
+from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from portfolio_builder import __version__
+from portfolio_builder import portfolio as pf
 from portfolio_builder.questionnaire import public_view
 from portfolio_builder.scoring import score
 
@@ -59,3 +68,51 @@ def profile(req: ProfileRequest) -> dict[str, Any]:
         return score(req.answers, req.follow_ups).to_dict()
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
+
+
+STORE = Path(
+    os.environ.get("PB_STORE", Path(__file__).resolve().parents[2] / "data/store/funds.sqlite")
+)
+
+
+# GOAL:   load the universe and weekly returns once per process, not once per request.
+# HOW:    lru_cache around portfolio.load_inputs(); a missing store or universe table → 503 with
+#         the commands that build it. Tests replace this dependency with a synthetic market.
+# RESULT: (universe, weekly returns).
+@lru_cache(maxsize=1)
+def _load_market(path: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        return pf.load_inputs(con)
+    finally:
+        con.close()
+
+
+def get_market() -> tuple[pd.DataFrame, pd.DataFrame]:
+    try:
+        return _load_market(str(STORE))
+    except (sqlite3.Error, pd.errors.DatabaseError) as e:
+        raise HTTPException(
+            status_code=503,
+            detail="Fund store not built. Run scripts/fetch_cnmv.py, build_store.py and "
+            "build_metrics.py first (see README).",
+        ) from e
+
+
+# GOAL:   the whole journey in one call: answers → profile → model portfolio.
+# HOW:    score(); while follow-up questions are pending the portfolio is withheld (the level
+#         could still change), otherwise portfolio.build() for the level and ESG preference.
+# RESULT: {"profile": ..., "portfolio": ... or None}.
+@app.post("/portfolio")
+def portfolio(
+    req: ProfileRequest, market: tuple[pd.DataFrame, pd.DataFrame] = Depends(get_market)
+) -> dict[str, Any]:
+    try:
+        prof = score(req.answers, req.follow_ups)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    if prof.pending_follow_ups:
+        return {"profile": prof.to_dict(), "portfolio": None}
+    universe, rets = market
+    built = pf.build(prof.level, universe, rets, esg_preference=prof.esg_preference)
+    return {"profile": prof.to_dict(), "portfolio": built.to_dict()}

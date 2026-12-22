@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from portfolio_builder import backtest as bt
 from portfolio_builder import portfolio as pf
 from portfolio_builder import riskmodel
 from portfolio_builder.funddata import categories as cat
@@ -187,3 +188,47 @@ def test_empty_block_is_an_error(market):
     universe, rets = market
     with pytest.raises(ValueError, match="money_market"):
         pf.build(3, universe[universe["asset_class"] != cat.MONEY], rets)
+
+
+# ---------------------------------------------------------------- backtest
+
+
+def _prices(**cols) -> pd.DataFrame:
+    days = pd.bdate_range("2024-01-01", periods=len(next(iter(cols.values()))))
+    return pd.DataFrame(cols, index=days, dtype=float)
+
+
+def test_available_weights_hand_over_inside_block_then_across_blocks():
+    target = pd.Series({"E1": 0.3, "E2": 0.3, "B1": 0.4})
+    blocks = pd.Series({"E1": cat.EQUITY, "E2": cat.EQUITY, "B1": cat.BOND})
+    w = bt.available_weights(target, blocks, pd.Series({"E1": True, "E2": False, "B1": True}))
+    assert w.to_dict() == pytest.approx({"E1": 0.6, "B1": 0.4})  # E2's weight stays in equity
+    w = bt.available_weights(target, blocks, pd.Series({"E1": True, "E2": True, "B1": False}))
+    assert w.to_dict() == pytest.approx({"E1": 0.5, "E2": 0.5})  # no bond fund: equity takes all
+
+
+def test_replay_single_fund_follows_its_price():
+    prices = _prices(A=[100, 110, 99, 121])
+    value = bt.replay(prices, pd.Series({"A": 1.0}), pd.Series({"A": cat.EQUITY}))
+    assert value.tolist() == pytest.approx([1.0, 1.1, 0.99, 1.21])
+
+
+def test_replay_rebalances_at_quarter_end():
+    # A doubles in March, B is flat. Without rebalancing A would be 2/3 of the portfolio in April;
+    # with the 31 March rebalance it is back to 1/2, so A's April fall hurts less.
+    days = pd.bdate_range("2024-03-28", "2024-04-03")  # Thu 28 Mar, Fri 29, Mon 1 Apr, ...
+    a = [1.0, 2.0, 2.0, 1.0, 1.0]
+    prices = pd.DataFrame({"A": a, "B": [1.0] * 5}, index=days)
+    target = pd.Series({"A": 0.5, "B": 0.5})
+    blocks = pd.Series({"A": cat.EQUITY, "B": cat.BOND})
+    value = bt.replay(prices, target, blocks)
+    # 28 Mar: 1.0 · 29 Mar (quarter's last weekday): 0.5·2 + 0.5 = 1.5, rebalanced 0.75/0.75
+    # 2 Apr: A halves → 0.375 + 0.75 = 1.125 (it would be 1.0 without the rebalance)
+    assert value.loc["2024-03-29"] == pytest.approx(1.5)
+    assert value.loc["2024-04-02"] == pytest.approx(1.125)
+
+
+def test_replay_waits_until_every_block_has_a_fund():
+    prices = _prices(E=[1, 1.1, 1.2, 1.3], B=[np.nan, np.nan, 1.0, 1.0])
+    value = bt.replay(prices, pd.Series({"E": 0.5, "B": 0.5}), pd.Series({"E": "e", "B": "b"}))
+    assert value.index[0] == prices.index[2]

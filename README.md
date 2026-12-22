@@ -33,6 +33,7 @@ Fund data comes from the CNMV's public [download of individual fund information]
 python scripts\fetch_cnmv.py        downloads data/raw/cnmv/YYYYMM.zip (2020 → now)
 python scripts\build_store.py       loads them into data/store/funds.sqlite
 python scripts\build_metrics.py     risk/return metrics, asset classes, investable universe
+python scripts\build_portfolios.py  the five model portfolios + backtest → data/store/portfolios.json
 ```
 Since 2020 that comes to about 1,430 live funds, 4,500 share classes and 4.7 million weekday prices (about 1 minute and 215 MB).
 
@@ -75,6 +76,23 @@ On the store built from CNMV data to August 2026:
 | 5 Aggressive | 80–100 % | 95 % | 5 % | 0 % | 12.0 % (12 %) | 0.22 % |
 
 Each portfolio holds 5 to 9 funds. Rule-based picking from the cheapest end gives yearly costs of about 0.2 %, against a median of 1.5 % for Spanish equity funds and 0.8 % for bond funds. The expected volatility comes from the past 3 years and is not a forecast; a backtest comes next. The CNMV files carry no reliable sustainability (SFDR article 8/9) flag per fund, so an ESG preference is recorded and the portfolio says plainly that it could not be applied. That is the adaptation the ESMA guidelines ask firms to explain and record.
+
+**Backtest.** The same script replays each portfolio from February 2020 to August 2026: it starts at the target weights, lets them drift with daily prices, and resets them every quarter. Funds launched later hand their weight to the other funds in their block until they start. The comparison is the median Spanish fund of the matching CNMV class over the same dates.
+| Level | Return / year | Volatility | Worst fall | 2022 | Risk class | Median comparable fund: return, volatility, worst fall |
+|---|---|---|---|---|---|---|
+| 1 Conservative | 1.1 % | 1.1 % | −3.5 % | −2.5 % | 2 | bond: 0.8 %, 2.7 %, −10.4 % |
+| 2 Moderate | 3.5 % | 3.2 % | −7.6 % | −4.5 % | 2 | mixed bond: 2.1 %, 4.8 %, −13.6 % |
+| 3 Balanced | 6.8 % | 7.0 % | −16.2 % | −6.8 % | 3 | mixed equity: 4.8 %, 9.0 %, −22.1 % |
+| 4 Dynamic | 9.7 % | 10.5 % | −23.6 % | −8.8 % | 3 | mixed equity: 4.8 %, 9.0 %, −22.1 % |
+| 5 Aggressive | 12.6 % | 14.3 % | −31.1 % | −10.8 % | 4 | equity: 8.8 %, 16.8 %, −34.0 % |
+
+How to read it, honestly:
+- **This is not a track record.** The funds were picked with today's data, from funds that still exist, so the table shows how the rules' portfolios behaved, not what anyone could have earned by applying the rules in 2020. The comparison funds are survivors too, so both sides share that bias.
+- About 0.6–1.3 points a year of the gap to the median fund is **cost**: these portfolios cost about 0.2 % a year, against 0.8–1.6 % for the typical fund. The rest comes from which funds the rules happened to pick (US index funds had a strong run), which is exactly the look-ahead the point above warns about.
+- Levels 4 and 5 were more volatile than their targets (10.5 % vs 9 %, 14.3 % vs 12 %), because the window includes the March 2020 crash and the targets were set on the calmer last three years.
+- In 2022 only one of the three bond funds existed yet, and it is a short-duration fund, so the replay understates how much bonds fell that year.
+
+`POST /portfolio` runs the whole journey: answers → profile → portfolio. While a follow-up question is pending it returns the profile without a portfolio, because the level could still change. It reads the local store and answers 503 with the build commands if the store isn't there.
 
 ## Licence
 MIT
