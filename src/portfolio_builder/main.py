@@ -12,6 +12,7 @@ PLAN
   6. The portfolio comes with an explanation in plain words (M5): built-in sentences by
      default, or the local Ollama model when PB_EXPLAINER=ollama, always checked against the
      reason codes (explain.py).
+  7. GET / serves the questionnaire page (static/index.html).
 """
 
 import os
@@ -22,10 +23,12 @@ from typing import Any
 
 import pandas as pd
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from portfolio_builder import __version__
 from portfolio_builder import portfolio as pf
+from portfolio_builder.demo import demo_market
 from portfolio_builder.explain import LANGUAGES, explain
 from portfolio_builder.llm import ollama_chat
 from portfolio_builder.questionnaire import public_view
@@ -42,6 +45,17 @@ app = FastAPI(
         "explainable model portfolio from CNMV open data."
     ),
 )
+
+
+PAGE = Path(__file__).with_name("static") / "index.html"
+
+
+# GOAL:   the questionnaire page for people (the API docs stay at /docs).
+# HOW:    serve the single static HTML file shipped inside the package.
+# RESULT: GET / → the page.
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def page() -> str:
+    return PAGE.read_text(encoding="utf-8")
 
 
 # GOAL:   cheap liveness check. HOW: fixed JSON, no external calls. RESULT: {"status": "ok", ...}.
@@ -85,7 +99,8 @@ STORE = Path(
 
 # GOAL:   load the universe and weekly returns once per process, not once per request.
 # HOW:    lru_cache around portfolio.load_inputs(); a missing store or universe table → 503 with
-#         the commands that build it. Tests replace this dependency with a synthetic market.
+#         the commands that build it. PB_DEMO_MARKET=1 uses the synthetic demo market instead
+#         (Docker demo, no CNMV data). Tests replace this dependency with the demo market.
 # RESULT: (universe, weekly returns).
 @lru_cache(maxsize=1)
 def _load_market(path: str) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -97,6 +112,8 @@ def _load_market(path: str) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def get_market() -> tuple[pd.DataFrame, pd.DataFrame]:
+    if os.environ.get("PB_DEMO_MARKET") == "1":  # synthetic "DEMO FUND" market (Docker demo)
+        return demo_market()
     try:
         return _load_market(str(STORE))
     except (sqlite3.Error, pd.errors.DatabaseError) as e:

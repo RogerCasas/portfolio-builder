@@ -1,0 +1,88 @@
+# Explanation eval for portfolio-builder (P5-M5).
+# PLAN: the explanation eval needs a local model (Ollama), which is slow on a CPU runner, so it
+# runs as its own workflow, not on every push:
+#   - monthly (1st, 04:00 UTC), to catch drift when the model or the prompts change;
+#   - on demand (Actions → Explanation eval → Run workflow), choosing model, languages and size.
+# It uses the synthetic demo market (the faithfulness check does not depend on which funds are
+# picked), so no CNMV download is needed. Only metrics leave the runner.
+# Cost: a CPU runner writes one explanation in roughly 30–90 s; the default (10 investors × 3
+# languages, up to 2 tries each) takes about 30–60 minutes of Actions time (free on a public repo).
+
+name: Explanation eval
+
+on:
+  schedule:
+    - cron: "0 4 1 * *"
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Ollama chat model"
+        default: "qwen2.5:7b"
+      languages:
+        description: "Languages (comma-separated: en,es,ca)"
+        default: "en,es,ca"
+      limit:
+        description: "Number of dev investors (0 = all 20)"
+        default: "10"
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      OLLAMA_MODEL: ${{ inputs.model || 'qwen2.5:7b' }}
+      PB_LLM_TIMEOUT: "600"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install
+        run: pip install -e .
+
+      # GOAL: don't download ~5 GB of model weights on every run. HOW: cache ~/.ollama/models.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.ollama/models
+          key: ollama-${{ env.OLLAMA_MODEL }}
+
+      # GOAL: a local Ollama server owned by the runner user (so the cache path applies).
+      - name: Start Ollama and pull the model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          sudo systemctl stop ollama || true
+          nohup ollama serve > ollama.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:11434/api/tags && break; sleep 2; done
+          ollama pull "$OLLAMA_MODEL"
+
+      # GOAL: the numbers. HOW: eval_explanations.py on the demo market; JSON for the summary.
+      #         Inputs go through env, never straight into the script (no shell injection).
+      - name: Explanations
+        env:
+          LANGS: ${{ inputs.languages || 'en,es,ca' }}
+          LIMIT: ${{ inputs.limit || '10' }}
+        run: |
+          mkdir -p results
+          set -o pipefail
+          python scripts/eval_explanations.py --languages "$LANGS" --limit "$LIMIT" \
+            --json results/explanations.json | tee results/explanations.txt
+
+      # GOAL: readable results on the run page. HOW: the printed table into the job summary.
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Explanation eval ($OLLAMA_MODEL)"
+            echo '```'
+            sed -n '/^--- explanations/,$p' results/explanations.txt || echo "no results"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: explanation-eval
+          path: results/explanations.json

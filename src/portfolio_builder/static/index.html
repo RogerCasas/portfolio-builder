@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<!--
+  portfolio-builder questionnaire page (P5-M5).
+  PLAN: one static page, no framework, no build step.
+    1. GET /questionnaire → render the 14 questions as radio groups (no hidden points are sent).
+    2. Submit → POST /portfolio {answers, follow_ups, language}.
+    3. If follow-up questions are pending, show them and submit again.
+    4. Show the level, the split, the funds and the checked explanation.
+  All text from the server is set with textContent (never parsed as HTML), so nothing it returns
+  can run as code in the page.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>portfolio-builder · educational demo</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#dfe3ea; --accent:#2f5fd0; --bg:#f7f8fa;
+          --equity:#2f5fd0; --bond:#3fa37a; --money_market:#c9a227; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .note { color: var(--muted); font-size: .9rem; }
+  .banner { background:#fff6e0; border:1px solid #f0dca6; padding:10px 12px; border-radius:8px; margin:16px 0; font-size:.9rem; }
+  fieldset { background:#fff; border:1px solid var(--line); border-radius:10px; margin:12px 0; padding:12px 16px; }
+  legend { font-weight:600; padding: 0 4px; }
+  label.opt { display:block; padding:6px 4px; border-radius:6px; cursor:pointer; }
+  label.opt:hover { background:#f1f4fb; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:16px 0; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:10px 18px; font-size:1rem; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  select { padding:8px; border-radius:6px; border:1px solid var(--line); font-size:1rem; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; margin:16px 0; }
+  .level { font-size:1.25rem; font-weight:600; }
+  .bar { display:flex; height:22px; border-radius:6px; overflow:hidden; margin:8px 0; }
+  .bar div { height:100%; }
+  .legend span { margin-right:14px; font-size:.9rem; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  th, td { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
+  td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
+  .error { color:#b42318; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Investor questionnaire</h1>
+  <p class="note">14 everyday questions → a risk level → a model portfolio of Spanish funds, explained in plain words.</p>
+  <div class="banner">Educational demo, not investment advice. Answers are not stored.</div>
+
+  <form id="form">
+    <div id="questions"><p class="note">Loading questions…</p></div>
+    <div id="followups" class="hidden"></div>
+    <div class="row">
+      <label for="language">Explanation language</label>
+      <select id="language">
+        <option value="en">English</option>
+        <option value="es">Español</option>
+        <option value="ca">Català</option>
+      </select>
+      <button id="submit" type="submit" disabled>See my portfolio</button>
+    </div>
+    <p id="error" class="error"></p>
+  </form>
+
+  <section id="result" class="hidden">
+    <div class="card">
+      <div id="level" class="level"></div>
+      <div id="binding" class="note"></div>
+    </div>
+    <div class="card">
+      <strong>Split</strong>
+      <div id="bar" class="bar"></div>
+      <div id="legend" class="legend"></div>
+      <div id="risk" class="note"></div>
+    </div>
+    <div class="card">
+      <strong>Funds</strong>
+      <table>
+        <thead><tr><th>Fund</th><th>Block</th><th class="num">Weight</th><th class="num">Yearly cost</th></tr></thead>
+        <tbody id="funds"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <strong>Why this portfolio</strong>
+      <div id="explanation"></div>
+      <p id="writer" class="note"></p>
+    </div>
+  </section>
+</main>
+
+<script>
+// GOAL: small helpers that never interpret server text as HTML.
+const $ = (id) => document.getElementById(id);
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+const BLOCK = { equity: "Equity", bond: "Bonds", money_market: "Money market" };
+const pct = (x, d = 0) => (100 * x).toFixed(d) + " %";
+let QUESTIONNAIRE = null;
+
+// GOAL: one radio group per question. HOW: fieldset + legend + labelled radios (keyboard friendly).
+function group(q, container) {
+  const fs = el("fieldset");
+  fs.appendChild(el("legend", q.text));
+  for (const o of q.options) {
+    const label = el("label", undefined, "opt");
+    const input = el("input");
+    input.type = "radio"; input.name = q.id; input.value = o.id; input.required = true;
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(" " + o.text));
+    fs.appendChild(label);
+  }
+  container.appendChild(fs);
+}
+
+async function load() {
+  const r = await fetch("/questionnaire");
+  QUESTIONNAIRE = await r.json();
+  const box = $("questions");
+  box.textContent = "";
+  QUESTIONNAIRE.questions.forEach((q, i) => group({ ...q, text: `${i + 1}. ${q.text}` }, box));
+  $("submit").disabled = false;
+}
+
+function collect(ids) {
+  const out = {};
+  for (const id of ids) {
+    const checked = document.querySelector(`input[name="${id}"]:checked`);
+    if (checked) out[id] = checked.value;
+  }
+  return out;
+}
+
+// GOAL: show the pending follow-up questions (consistency checks) and ask again.
+function showFollowUps(pending) {
+  const box = $("followups");
+  box.textContent = "";
+  box.appendChild(el("p", "One or more answers need a quick check:", "note"));
+  for (const f of QUESTIONNAIRE.followups.filter((f) => pending.includes(f.id))) group(f, box);
+  box.classList.remove("hidden");
+  box.scrollIntoView({ behavior: "smooth" });
+}
+
+function showResult(data) {
+  const p = data.portfolio, prof = data.profile;
+  $("level").textContent = `Risk level ${prof.level} of 5 · ${prof.level_name}`;
+  $("binding").textContent = "Set by: " + prof.binding.join(", ");
+  const bar = $("bar"), legend = $("legend");
+  bar.textContent = ""; legend.textContent = "";
+  for (const [block, w] of Object.entries(p.block_weights)) {
+    if (w <= 0) continue;
+    const seg = el("div"); seg.style.width = (100 * w) + "%";
+    seg.style.background = `var(--${block})`; seg.title = `${BLOCK[block]} ${pct(w)}`;
+    bar.appendChild(seg);
+    const item = el("span"); const dot = el("span", undefined, "dot");
+    dot.style.background = `var(--${block})`;
+    item.appendChild(dot); item.appendChild(document.createTextNode(`${BLOCK[block]} ${pct(w)}`));
+    legend.appendChild(item);
+  }
+  $("risk").textContent = `Expected volatility ${pct(p.expected_vol, 1)} a year (target ${pct(p.target_vol, 1)}), yearly cost ${p.ter.toFixed(2)} %.`;
+  const tbody = $("funds"); tbody.textContent = "";
+  for (const h of p.holdings) {
+    const tr = el("tr");
+    tr.appendChild(el("td", h.name));
+    tr.appendChild(el("td", BLOCK[h.block] || h.block));
+    tr.appendChild(el("td", pct(h.weight, 1), "num"));
+    tr.appendChild(el("td", h.ter.toFixed(2) + " %", "num"));
+    tbody.appendChild(tr);
+  }
+  const ex = $("explanation"); ex.textContent = "";
+  for (const para of data.explanation.paragraphs) ex.appendChild(el("p", para.text));
+  const w = data.explanation.writer;
+  $("writer").textContent = w === "llm"
+    ? "Written by the local language model and checked against the computed reasons."
+    : "Written from built-in sentences (every number comes from the computed reasons).";
+  $("result").classList.remove("hidden");
+  $("result").scrollIntoView({ behavior: "smooth" });
+}
+
+$("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  $("error").textContent = "";
+  const answers = collect(QUESTIONNAIRE.questions.map((q) => q.id));
+  const follow_ups = collect(QUESTIONNAIRE.followups.map((f) => f.id));
+  $("submit").disabled = true;
+  try {
+    const r = await fetch("/portfolio", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ answers, follow_ups, language: $("language").value }),
+    });
+    const data = await r.json();
+    if (!r.ok) { $("error").textContent = typeof data.detail === "string" ? data.detail : "Please answer every question."; return; }
+    if (!data.portfolio) { showFollowUps(data.profile.pending_follow_ups); return; }
+    showResult(data);
+  } catch (e) {
+    $("error").textContent = "The server could not be reached.";
+  } finally {
+    $("submit").disabled = false;
+  }
+});
+
+load().catch(() => { $("questions").textContent = "Could not load the questions."; });
+</script>
+</body>
+</html>

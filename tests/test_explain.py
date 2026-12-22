@@ -12,11 +12,11 @@ RESULT: pytest passes without Ollama.
 import copy
 
 import pytest
-from test_portfolio import synthetic_market
 from test_scoring import middle
 
 from portfolio_builder import explain as ex
 from portfolio_builder import portfolio as pf
+from portfolio_builder.demo import demo_market as synthetic_market
 from portfolio_builder.reasons import build_reasons, nice_name, required_ids
 from portfolio_builder.scoring import score
 
@@ -122,8 +122,8 @@ def test_detect_language(text, language):
 
 def test_fmt_pct():
     assert ex.fmt_pct(46.0, "en") == "46%"
-    assert ex.fmt_pct(6.05, "es") == "6,05 %"
-    assert ex.fmt_pct(0.2, "ca") == "0,2 %"
+    assert ex.fmt_pct(6.05, "es") == "6,05\u00a0%"
+    assert ex.fmt_pct(0.2, "ca") == "0,2\u00a0%"
 
 
 def test_nice_name():

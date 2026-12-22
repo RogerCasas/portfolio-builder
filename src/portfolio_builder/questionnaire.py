@@ -42,4 +42,13 @@ def public_view() -> dict[str, Any]:
             }
             for item in q["questions"]
         ],
+        # follow-up questions (consistency checks) have no points, so they are shown as they are
+        "followups": [
+            {
+                "id": f["id"],
+                "text": f["text"],
+                "options": [{"id": o["id"], "text": o["text"]} for o in f["options"]],
+            }
+            for f in q.get("followups", [])
+        ],
     }
