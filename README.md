@@ -23,8 +23,10 @@ python -m venv .venv
 .venv\Scripts\activate.bat        (Windows CMD)   ·   source .venv/bin/activate   (macOS/Linux)
 pip install -e ".[dev]"
 pytest -q
-uvicorn portfolio_builder.main:app --reload     →  http://127.0.0.1:8000/docs
+uvicorn portfolio_builder.main:app --reload     →  http://127.0.0.1:8000  (questionnaire page)
+                                                    http://127.0.0.1:8000/docs  (API)
 ```
+Without the CNMV store, `set PB_DEMO_MARKET=1` (CMD) before `uvicorn` runs the whole journey on a small synthetic market. Its funds are named "DEMO FUND …", so nobody mistakes them for real ones. With Docker: `docker run -e PB_DEMO_MARKET=1 -p 8000:8000 portfolio-builder`.
 
 ## Data and terms of use
 Fund data comes from the CNMV's public [download of individual fund information](https://www.cnmv.es/Portal/Publicaciones/descarga-informacion-individual): monthly XML files covering every Spanish investment fund (registry and daily prices), plus June and December files with each fund's official category, fees, TER, returns and volatility. The repo ships scripts that download and load the data locally, and never commits the CNMV files (see the CNMV legal notice).
@@ -107,7 +109,7 @@ Every result comes with an explanation in English, Spanish or Catalan (`"languag
 
    A model text that fails gets one retry, with the problems listed. If it fails again, the built-in sentences are used, and the response says so (`writer`, `attempts`, `problems`). Nothing unchecked reaches the user.
 
-Tests prove that the built-in sentences pass the check for every level in all three languages, and that the check catches an invented number, a missing disclaimer, a made-up reason and the wrong language. Fake model replies cover the retry, the fallback, and a model that isn't running. The next step is an evaluation script that measures how often the local model passes the check on the first try.
+Tests prove that the built-in sentences pass the check for every level in all three languages, and that the check catches an invented number, a missing disclaimer, a made-up reason and the wrong language. Fake model replies cover the retry, the fallback, and a model that isn't running. **How often does the local model pass?** `scripts\eval_explanations.py` runs every synthetic investor in all three languages through the local model. It counts how often the text passed the check on the first try, passed after the retry, or was rejected twice (the user then sees the built-in sentences), and which mistakes were most common. The same script runs monthly and on demand in the [Explanation eval](.github/workflows/eval.yml) workflow on a GitHub runner, with the synthetic market.
 
 ## Licence
 MIT

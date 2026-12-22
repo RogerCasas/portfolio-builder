@@ -285,9 +285,10 @@ AND = {"en": " and ", "es": " y ", "ca": " i "}
 
 
 def fmt_pct(x: float, language: str) -> str:
-    """46.0 → '46%' (en) / '46 %' (es, ca); 6.05 → '6.1%' / '6,1 %'."""
+    """46.0 → '46%' (en) / '46 %' (es, ca, no-break space); 6.05 → '6.05%' / '6,05 %'."""
     s = f"{x:.0f}" if abs(x - round(x)) < 1e-9 else f"{x:.2f}".rstrip("0").rstrip(".")
-    return f"{s}%" if language == "en" else f"{s.replace('.', ',')} %"
+    # es/ca put a space before %; a no-break space keeps "0,1 %" on one line
+    return f"{s}%" if language == "en" else f"{s.replace('.', ',')}\u00a0%"
 
 
 # GOAL:   a faithful explanation without any model.

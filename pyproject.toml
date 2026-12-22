@@ -27,7 +27,7 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-portfolio_builder = ["data/*.json"]
+portfolio_builder = ["data/*.json", "static/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

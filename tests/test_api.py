@@ -19,12 +19,13 @@ def test_questionnaire_hides_points():
     body = r.text
     assert '"points"' not in body and '"area"' not in body
     assert len(r.json()["questions"]) == 14
+    assert [f["id"] for f in r.json()["followups"]] == ["X1", "X2", "X3", "X4"]
 
 
 # ---- POST /portfolio on a synthetic market (no CNMV store in CI) -------------------------
-from test_portfolio import synthetic_market  # noqa: E402
 from test_scoring import middle  # noqa: E402
 
+from portfolio_builder.demo import demo_market as synthetic_market  # noqa: E402
 from portfolio_builder.main import get_market  # noqa: E402
 
 
@@ -67,3 +68,16 @@ def test_portfolio_without_store_is_503(monkeypatch, tmp_path):
     main._load_market.cache_clear()
     r = client.post("/portfolio", json={"answers": middle()})
     assert r.status_code == 503 and "build_store.py" in r.json()["detail"]
+
+
+def test_page_is_served_and_uses_no_inner_html():
+    r = client.get("/")
+    assert r.status_code == 200 and "text/html" in r.headers["content-type"]
+    assert "Investor questionnaire" in r.text
+    assert "innerHTML" not in r.text  # server text is set with textContent only
+
+
+def test_demo_market_switch(monkeypatch):
+    monkeypatch.setenv("PB_DEMO_MARKET", "1")
+    body = client.post("/portfolio", json={"answers": middle()}).json()
+    assert all(h["name"].startswith("DEMO FUND") for h in body["portfolio"]["holdings"])
