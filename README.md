@@ -23,7 +23,7 @@ python -m venv .venv
 .venv\Scripts\activate.bat        (Windows CMD)   ·   source .venv/bin/activate   (macOS/Linux)
 pip install -e ".[dev]"
 pytest -q
-uvicorn portfolio_builder.main:app --reload     →  http://127.0.0.1:8000  (questionnaire page)
+uvicorn portfolio_builder.main:app --reload     →  http://127.0.0.1:8000  (questionnaire page, EN / ES / CA)
                                                     http://127.0.0.1:8000/docs  (API)
 ```
 Without the CNMV store, `set PB_DEMO_MARKET=1` (CMD) before `uvicorn` runs the whole journey on a small synthetic market. Its funds are named "DEMO FUND …", so nobody mistakes them for real ones. With Docker: `docker run -e PB_DEMO_MARKET=1 -p 8000:8000 portfolio-builder`.

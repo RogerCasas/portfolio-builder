@@ -42,25 +42,27 @@
   td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
   .error { color:#b42318; }
   .hidden { display:none; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Investor questionnaire</h1>
-  <p class="note">14 everyday questions → a risk level → a model portfolio of Spanish funds, explained in plain words.</p>
-  <div class="banner">Educational demo, not investment advice. Answers are not stored.</div>
+  <div class="top">
+    <h1 data-t="title">Investor questionnaire</h1>
+    <select id="language" aria-label="Language">
+      <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="ca">Català</option>
+    </select>
+  </div>
+  <p class="note" data-t="intro">14 everyday questions → a risk level → a model portfolio of Spanish funds, explained in plain words.</p>
+  <div class="banner" data-t="banner">Educational demo, not investment advice. Answers are not stored.</div>
 
   <form id="form">
-    <div id="questions"><p class="note">Loading questions…</p></div>
+    <div id="questions"><p class="note" data-t="loading">Loading questions…</p></div>
     <div id="followups" class="hidden"></div>
     <div class="row">
-      <label for="language">Explanation language</label>
-      <select id="language">
-        <option value="en">English</option>
-        <option value="es">Español</option>
-        <option value="ca">Català</option>
-      </select>
-      <button id="submit" type="submit" disabled>See my portfolio</button>
+      <button id="submit" type="submit" disabled data-t="submit">See my portfolio</button>
     </div>
     <p id="error" class="error"></p>
   </form>
@@ -71,20 +73,20 @@
       <div id="binding" class="note"></div>
     </div>
     <div class="card">
-      <strong>Split</strong>
+      <strong data-t="split">Split</strong>
       <div id="bar" class="bar"></div>
       <div id="legend" class="legend"></div>
       <div id="risk" class="note"></div>
     </div>
     <div class="card">
-      <strong>Funds</strong>
+      <strong data-t="funds">Funds</strong>
       <table>
-        <thead><tr><th>Fund</th><th>Block</th><th class="num">Weight</th><th class="num">Yearly cost</th></tr></thead>
+        <thead><tr><th data-t="th_fund">Fund</th><th data-t="th_block">Block</th><th class="num" data-t="th_weight">Weight</th><th class="num" data-t="th_cost">Yearly cost</th></tr></thead>
         <tbody id="funds"></tbody>
       </table>
     </div>
     <div class="card">
-      <strong>Why this portfolio</strong>
+      <strong data-t="why">Why this portfolio</strong>
       <div id="explanation"></div>
       <p id="writer" class="note"></p>
     </div>
@@ -100,9 +102,59 @@ function el(tag, text, cls) {
   if (cls) e.className = cls;
   return e;
 }
-const BLOCK = { equity: "Equity", bond: "Bonds", money_market: "Money market" };
-const pct = (x, d = 0) => (100 * x).toFixed(d) + " %";
+// GOAL: every word on the page in the chosen language (the questions come translated from the
+//       server, the explanation is written in it). HOW: one dictionary per language.
+const UI = {
+  en: { title: "Investor questionnaire",
+        intro: "14 everyday questions → a risk level → a model portfolio of Spanish funds, explained in plain words.",
+        banner: "Educational demo, not investment advice. Answers are not stored.",
+        submit: "See my portfolio", split: "Split", funds: "Funds", why: "Why this portfolio",
+        th_fund: "Fund", th_block: "Block", th_weight: "Weight", th_cost: "Yearly cost",
+        loading: "Loading questions…", check: "One or more answers need a quick check:",
+        level: (n, name) => `Risk level ${n} of 5 · ${name}`, set_by: "Set by: ",
+        risk: (v, t, c) => `Expected volatility ${v} a year (target ${t}), yearly cost ${c}.`,
+        by_llm: "Written by the local language model and checked against the computed reasons.",
+        by_template: "Written from built-in sentences (every number comes from the computed reasons).",
+        missing: "Please answer every question.", offline: "The server could not be reached.",
+        levels: ["Conservative", "Moderate", "Balanced", "Dynamic", "Aggressive"],
+        limits: { tolerance: "risk tolerance", capacity: "capacity for loss", horizon: "time horizon", knowledge: "knowledge and experience" },
+        blocks: { equity: "Equity", bond: "Bonds", money_market: "Money market" } },
+  es: { title: "Cuestionario del inversor",
+        intro: "14 preguntas cotidianas → un nivel de riesgo → una cartera modelo de fondos españoles, explicada con palabras sencillas.",
+        banner: "Demo educativa, no asesoramiento de inversión. Las respuestas no se guardan.",
+        submit: "Ver mi cartera", split: "Reparto", funds: "Fondos", why: "Por qué esta cartera",
+        th_fund: "Fondo", th_block: "Bloque", th_weight: "Peso", th_cost: "Coste anual",
+        loading: "Cargando preguntas…", check: "Una o más respuestas necesitan una comprobación rápida:",
+        level: (n, name) => `Nivel de riesgo ${n} de 5 · ${name}`, set_by: "Lo fija: ",
+        risk: (v, t, c) => `Volatilidad esperada ${v} al año (objetivo ${t}), coste anual ${c}.`,
+        by_llm: "Escrito por el modelo de lenguaje local y comprobado con las razones calculadas.",
+        by_template: "Escrito con frases predefinidas (cada número sale de las razones calculadas).",
+        missing: "Responde todas las preguntas, por favor.", offline: "No se ha podido contactar con el servidor.",
+        levels: ["Conservador", "Moderado", "Equilibrado", "Dinámico", "Agresivo"],
+        limits: { tolerance: "tolerancia al riesgo", capacity: "capacidad para asumir pérdidas", horizon: "horizonte temporal", knowledge: "conocimientos y experiencia" },
+        blocks: { equity: "Renta variable", bond: "Renta fija", money_market: "Monetario" } },
+  ca: { title: "Qüestionari de l'inversor",
+        intro: "14 preguntes quotidianes → un nivell de risc → una cartera model de fons espanyols, explicada amb paraules senzilles.",
+        banner: "Demo educativa, no assessorament d'inversió. Les respostes no es desen.",
+        submit: "Veure la meva cartera", split: "Repartiment", funds: "Fons", why: "Per què aquesta cartera",
+        th_fund: "Fons", th_block: "Bloc", th_weight: "Pes", th_cost: "Cost anual",
+        loading: "Carregant preguntes…", check: "Una o més respostes necessiten una comprovació ràpida:",
+        level: (n, name) => `Nivell de risc ${n} de 5 · ${name}`, set_by: "El fixa: ",
+        risk: (v, t, c) => `Volatilitat esperada ${v} l'any (objectiu ${t}), cost anual ${c}.`,
+        by_llm: "Escrit pel model de llenguatge local i comprovat amb les raons calculades.",
+        by_template: "Escrit amb frases predefinides (cada número surt de les raons calculades).",
+        missing: "Respon totes les preguntes, si us plau.", offline: "No s'ha pogut contactar amb el servidor.",
+        levels: ["Conservador", "Moderat", "Equilibrat", "Dinàmic", "Agressiu"],
+        limits: { tolerance: "tolerància al risc", capacity: "capacitat per assumir pèrdues", horizon: "horitzó temporal", knowledge: "coneixements i experiència" },
+        blocks: { equity: "Renda variable", bond: "Renda fixa", money_market: "Monetari" } },
+};
+let LANG = "en";
+const T = () => UI[LANG];
+// GOAL: numbers written the local way: "6.1 %" in English, "6,1 %" in Spanish and Catalan.
+const num = (x, d) => { const s = x.toFixed(d); return LANG === "en" ? s : s.replace(".", ","); };
+const pct = (x, d = 0) => num(100 * x, d) + "\u00a0%";
 let QUESTIONNAIRE = null;
+let LAST = null;  // last result, re-drawn when the language changes
 
 // GOAL: one radio group per question. HOW: fieldset + legend + labelled radios (keyboard friendly).
 function group(q, container) {
@@ -119,13 +171,25 @@ function group(q, container) {
   container.appendChild(fs);
 }
 
+// GOAL: load (or reload, on a language change) the questions, keeping the answers given so far.
 async function load() {
-  const r = await fetch("/questionnaire");
+  const kept = QUESTIONNAIRE ? collect([...QUESTIONNAIRE.questions, ...QUESTIONNAIRE.followups].map((q) => q.id)) : {};
+  const r = await fetch("/questionnaire?language=" + encodeURIComponent(LANG));
   QUESTIONNAIRE = await r.json();
   const box = $("questions");
   box.textContent = "";
   QUESTIONNAIRE.questions.forEach((q, i) => group({ ...q, text: `${i + 1}. ${q.text}` }, box));
+  if (!$("followups").classList.contains("hidden")) showFollowUps(PENDING, false);
+  for (const [id, value] of Object.entries(kept)) {
+    const input = document.querySelector(`input[name="${id}"][value="${value}"]`);
+    if (input) input.checked = true;
+  }
   $("submit").disabled = false;
+}
+
+function translatePage() {
+  document.documentElement.lang = LANG;
+  for (const node of document.querySelectorAll("[data-t]")) node.textContent = T()[node.dataset.t];
 }
 
 function collect(ids) {
@@ -138,53 +202,64 @@ function collect(ids) {
 }
 
 // GOAL: show the pending follow-up questions (consistency checks) and ask again.
-function showFollowUps(pending) {
+let PENDING = [];
+function showFollowUps(pending, scroll = true) {
+  PENDING = pending;
   const box = $("followups");
   box.textContent = "";
-  box.appendChild(el("p", "One or more answers need a quick check:", "note"));
+  box.appendChild(el("p", T().check, "note"));
   for (const f of QUESTIONNAIRE.followups.filter((f) => pending.includes(f.id))) group(f, box);
   box.classList.remove("hidden");
-  box.scrollIntoView({ behavior: "smooth" });
+  if (scroll) box.scrollIntoView({ behavior: "smooth" });
 }
 
-function showResult(data) {
-  const p = data.portfolio, prof = data.profile;
-  $("level").textContent = `Risk level ${prof.level} of 5 · ${prof.level_name}`;
-  $("binding").textContent = "Set by: " + prof.binding.join(", ");
+function showResult(data, scroll = true) {
+  LAST = data;
+  const p = data.portfolio, prof = data.profile, t = T();
+  $("level").textContent = t.level(prof.level, t.levels[prof.level - 1]);
+  $("binding").textContent = t.set_by + prof.binding.map((b) => t.limits[b] || b).join(", ");
   const bar = $("bar"), legend = $("legend");
   bar.textContent = ""; legend.textContent = "";
   for (const [block, w] of Object.entries(p.block_weights)) {
     if (w <= 0) continue;
     const seg = el("div"); seg.style.width = (100 * w) + "%";
-    seg.style.background = `var(--${block})`; seg.title = `${BLOCK[block]} ${pct(w)}`;
+    seg.style.background = `var(--${block})`; seg.title = `${t.blocks[block]} ${pct(w)}`;
     bar.appendChild(seg);
     const item = el("span"); const dot = el("span", undefined, "dot");
     dot.style.background = `var(--${block})`;
-    item.appendChild(dot); item.appendChild(document.createTextNode(`${BLOCK[block]} ${pct(w)}`));
+    item.appendChild(dot); item.appendChild(document.createTextNode(`${t.blocks[block]} ${pct(w)}`));
     legend.appendChild(item);
   }
-  $("risk").textContent = `Expected volatility ${pct(p.expected_vol, 1)} a year (target ${pct(p.target_vol, 1)}), yearly cost ${p.ter.toFixed(2)} %.`;
+  $("risk").textContent = t.risk(pct(p.expected_vol, 1), pct(p.target_vol, 1), num(p.ter, 2) + "\u00a0%");
   const tbody = $("funds"); tbody.textContent = "";
   for (const h of p.holdings) {
     const tr = el("tr");
     tr.appendChild(el("td", h.name));
-    tr.appendChild(el("td", BLOCK[h.block] || h.block));
+    tr.appendChild(el("td", t.blocks[h.block] || h.block));
     tr.appendChild(el("td", pct(h.weight, 1), "num"));
-    tr.appendChild(el("td", h.ter.toFixed(2) + " %", "num"));
+    tr.appendChild(el("td", num(h.ter, 2) + "\u00a0%", "num"));
     tbody.appendChild(tr);
   }
   const ex = $("explanation"); ex.textContent = "";
   for (const para of data.explanation.paragraphs) ex.appendChild(el("p", para.text));
-  const w = data.explanation.writer;
-  $("writer").textContent = w === "llm"
-    ? "Written by the local language model and checked against the computed reasons."
-    : "Written from built-in sentences (every number comes from the computed reasons).";
+  $("writer").textContent = data.explanation.writer === "llm" ? t.by_llm : t.by_template;
   $("result").classList.remove("hidden");
-  $("result").scrollIntoView({ behavior: "smooth" });
+  if (scroll) $("result").scrollIntoView({ behavior: "smooth" });
 }
 
-$("form").addEventListener("submit", async (event) => {
-  event.preventDefault();
+// GOAL: everything follows the language switch, including a result already on screen.
+// HOW:  translate the labels, reload the questions (answers kept), and ask the server again for
+//       the result so the explanation is written in the new language.
+$("language").addEventListener("change", async () => {
+  LANG = $("language").value;
+  translatePage();
+  await load();
+  if (LAST) await submit(false);
+});
+
+$("form").addEventListener("submit", (event) => { event.preventDefault(); submit(true); });
+
+async function submit(scroll) {
   $("error").textContent = "";
   const answers = collect(QUESTIONNAIRE.questions.map((q) => q.id));
   const follow_ups = collect(QUESTIONNAIRE.followups.map((f) => f.id));
@@ -193,19 +268,23 @@ $("form").addEventListener("submit", async (event) => {
     const r = await fetch("/portfolio", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ answers, follow_ups, language: $("language").value }),
+      body: JSON.stringify({ answers, follow_ups, language: LANG }),
     });
     const data = await r.json();
-    if (!r.ok) { $("error").textContent = typeof data.detail === "string" ? data.detail : "Please answer every question."; return; }
-    if (!data.portfolio) { showFollowUps(data.profile.pending_follow_ups); return; }
-    showResult(data);
+    if (!r.ok) { $("error").textContent = r.status === 422 ? T().missing : String(data.detail || ""); return; }
+    if (!data.portfolio) { showFollowUps(data.profile.pending_follow_ups, scroll); return; }
+    showResult(data, scroll);
   } catch (e) {
-    $("error").textContent = "The server could not be reached.";
+    $("error").textContent = T().offline;
   } finally {
     $("submit").disabled = false;
   }
-});
+}
 
+// GOAL: start in the browser's language when we have it.
+const preferred = (navigator.language || "en").slice(0, 2);
+if (UI[preferred]) { LANG = preferred; $("language").value = LANG; }
+translatePage();
 load().catch(() => { $("questions").textContent = "Could not load the questions."; });
 </script>
 </body>

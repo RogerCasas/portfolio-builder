@@ -65,10 +65,13 @@ def health() -> dict[str, str]:
 
 
 # GOAL:   let the front end render the questionnaire.
-# HOW:    public_view() strips areas and points. RESULT: questions + options, no scores.
+# HOW:    public_view() strips areas and points; ?language=es|ca gives the translated texts.
+# RESULT: questions + options + follow-ups, no scores.
 @app.get("/questionnaire")
-def questionnaire() -> dict[str, Any]:
-    return public_view()
+def questionnaire(language: str = "en") -> dict[str, Any]:
+    if language not in LANGUAGES:
+        raise HTTPException(status_code=422, detail=f"language must be one of {LANGUAGES}")
+    return public_view(language)
 
 
 class ProfileRequest(BaseModel):
