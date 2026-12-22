@@ -75,6 +75,16 @@ def test_asset_class_rules():
     # missing label → name rules
     assert cat.asset_class(None, "CAIXABANK MONETARIO RENDIMIENTO, FI", 0.2)[0] == cat.MONEY
     assert cat.asset_class(None, "BANKINTER OBJETIVO ENERO 2027, FI", 1.0)[0] == cat.TARGET
+    # a year in the name beats a plain bond label (43 such funds slipped into the M2 universe)
+    assert cat.asset_class("Renta Fija Euro", "X RENTA FIJA 2027, FI", 1.5) == (
+        cat.TARGET,
+        "name (dated fund)",
+    )
+    assert cat.asset_class("Renta Variable Mixta Euro", "X DESTINO 2040, FI", 9.0)[0] == cat.TARGET
+    assert (
+        cat.asset_class("Garantizado de Rendimiento Fijo", "X 2026 GARANTIZADO, FI", 1.0)[0]
+        == cat.GUARANTEED
+    )
     assert cat.asset_class(None, "BBVA BOLSA ÍNDICE EURO, FI", 15.0) == (cat.EQUITY, "name")
     # umbrella with a copied label → ignore it, use the sub-fund name
     assert cat.asset_class(

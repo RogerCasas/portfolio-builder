@@ -99,18 +99,28 @@ def class_from_volatility(vol_pct: float) -> str:
 
 LADDER = [MONEY, BOND, MIXED_BOND, MIXED_EQUITY, EQUITY]  # ordered by typical volatility
 
+# A year in the name (2020–2049) marks a dated fund: target maturity ("RENTA FIJA 2027"),
+# lifecycle glide path ("DESTINO 2040") or guaranteed. Found in M4 (2026-12-22): 43 of them had a
+# plain "Renta Fija Euro" label and were in the universe. They are buy-and-hold until the date or
+# change mix every year, so they never fit a model portfolio; the year beats the label.
+DATED = r"\b20[2-4]\d\b"
+
 
 # GOAL:   one asset class per sub-fund, with its source.
-# HOW:    CNMV label → map; missing/passive → name rules → volatility. "Global" is split by
-#         volatility too, because CNMV "Global" funds range from cautious to all-equity.
-# RESULT: (asset_class, source) with source in {"cnmv", "cnmv+volatility", "name", "volatility",
-#         "volatility (label inconsistent)"}.
+# HOW:    a year in the name → dated fund (target maturity), whatever the label says unless it
+#         is "guaranteed"; then CNMV label → map; missing/passive → name rules → volatility.
+#         "Global" is split by volatility too, because CNMV "Global" funds range from cautious
+#         to all-equity.
+# RESULT: (asset_class, source) with source in {"name (dated fund)", "cnmv", "cnmv+volatility",
+#         "name", "volatility", "volatility (label inconsistent)"}.
 def asset_class(
     category: str | None, fund_name: str, vol_pct: float | None, trust_label: bool = True
 ) -> tuple[str, str]:
     label = fix_label(category) if trust_label else None
     key = _plain(label).lower() if label else None
     mapped = CNMV_MAP.get(key) if key else None
+    if mapped != GUARANTEED and re.search(DATED, _plain(fund_name or "")):
+        return TARGET, "name (dated fund)"
     if mapped == GLOBAL:
         if vol_pct is None:
             return GLOBAL, "cnmv"

@@ -4,7 +4,7 @@
 
 > **Educational demo, not investment advice.** Synthetic users only; no real client data.
 
-**Status: in progress (milestone 3 of 6: questionnaire scoring).**
+**Status: in progress (milestone 4 of 6: model portfolios).**
 
 ## Business problem
 Before a bank recommends investments, EU rules (MiFID II) require it to assess the client's knowledge and experience, financial situation and capacity for loss, objectives, risk tolerance, and sustainability preferences. Self-assessment questions ("rate your risk tolerance from 1 to 10") are unreliable, and the step from a profile to a concrete portfolio is often a black box.
@@ -50,13 +50,31 @@ Property tests over random questionnaires check that the level is always the min
 ## Fund metrics and the investable universe
 For every share class with at least 2 years of prices in the last 5 years, the app computes the annualised return and volatility, the maximum drawdown, and **its own PRIIPs market-risk class (1–7)**. That class uses the Cornish-Fisher VaR → VaR-equivalent volatility method from Delegated Regulation (EU) 2017/653, Annex II. Each fund gets an asset class from its CNMV category. Where the category is missing, or contradicts how the fund actually behaves, the asset class comes from the fund's name or volatility instead.
 
-The investable universe keeps funds that are alive, have recent prices and at least 3 years of history, are in euros and have at least €10 M in their sub-fund. It drops guaranteed and target-maturity funds and keeps one share class per sub-fund (the one with the most investors). That leaves **about 1,030 funds**.
+The investable universe keeps funds that are alive, have recent prices and at least 3 years of history, are in euros and have at least €10 M in their sub-fund. It drops guaranteed and target-maturity funds (including any fund with a year in its name, such as "Renta Fija 2027" or "Destino 2040", whatever its CNMV label says: 43 of them carried a plain bond label) and keeps one share class per sub-fund (the one with the most investors). That leaves **about 990 funds**.
 
 **Checked against real KIDs** (15 Spanish funds from [fund-doc-assistant](https://github.com/RogerCasas/fund-doc-assistant)):
 | Check | Result |
 |---|---|
 | Our risk class = the KID's SRI | 12 / 15 exact, 15 / 15 within one class (all 3 misses are one class *lower*; the KID's SRI also adds credit risk and the manager's judgement) |
 | CNMV total expense ratio (last 4 quarters) vs the KID's ongoing costs | median gap 0.01–0.03 percentage points (depends on which semester's file is newest), 14 / 15 within 0.1 |
+
+## Model portfolios
+`scripts\build_portfolios.py` turns each risk level into a model portfolio in three steps, and every step can be checked by hand.
+
+1. **Ranges per level.** Three building blocks: money market, bonds and equity. Mixed funds are left out because they would hide the real equity share. Each level has an equity range, a fixed money-market share and a target volatility. The equity share moves inside its range to meet the target: down when markets get wilder, up when they calm down. The range itself never moves.
+2. **Fund picks by rules.** The cheapest funds come first, and a fund is skipped if it charges entry or exit fees, if its management group already has a fund in that block (two at most in the whole portfolio), or if its weekly returns correlate 0.90 or more with a fund already picked. Bond funds must move 1.5–6 % a year, so they take some rate or credit risk without being high-yield bets. Equity funds must correlate at least 0.80 with the average equity fund, which keeps out single-country and sector funds. Each holding carries the reason it was picked.
+3. **Weights.** Inside each block, every fund adds the same share of risk (equal risk contribution), on a covariance matrix from 3 years of weekly returns shrunk with Ledoit-Wolf. The shrinkage matches scikit-learn to 12 decimals in the tests. Weekly returns are used rather than daily ones, because many Spanish funds price foreign assets a day late.
+
+On the store built from CNMV data to August 2026:
+| Level | Equity range | Equity | Bonds | Money market | Expected volatility (target) | Yearly cost |
+|---|---|---|---|---|---|---|
+| 1 Conservative | 0–10 % | 0 % | 60 % | 40 % | 1.5 % (1.5 %) | 0.17 % |
+| 2 Moderate | 10–30 % | 19 % | 61 % | 20 % | 3.0 % (3 %) | 0.19 % |
+| 3 Balanced | 30–55 % | 46 % | 44 % | 10 % | 6.0 % (6 %) | 0.20 % |
+| 4 Dynamic | 55–80 % | 70 % | 25 % | 5 % | 9.0 % (9 %) | 0.21 % |
+| 5 Aggressive | 80–100 % | 95 % | 5 % | 0 % | 12.0 % (12 %) | 0.22 % |
+
+Each portfolio holds 5 to 9 funds. Rule-based picking from the cheapest end gives yearly costs of about 0.2 %, against a median of 1.5 % for Spanish equity funds and 0.8 % for bond funds. The expected volatility comes from the past 3 years and is not a forecast; a backtest comes next. The CNMV files carry no reliable sustainability (SFDR article 8/9) flag per fund, so an ESG preference is recorded and the portfolio says plainly that it could not be applied. That is the adaptation the ESMA guidelines ask firms to explain and record.
 
 ## Licence
 MIT
